@@ -1,0 +1,16 @@
+# ディスク、ユーザー、言語は画面で選ぶ。clearpart / autopart / user などを書くと
+# 確認なしで進むようになるので、足さないこと。
+# イメージを入れるコマンド (ostreecontainer) は bootc-image-builder が足す
+[customizations.installer.kickstart]
+contents = """
+graphical
+# 画面に選択項目が出ないので指定する (ディスクには影響しない)
+lang ja_JP.UTF-8
+
+%post
+# timezone 指定は効かなかったので直接張る
+ln -sf ../usr/share/zoneinfo/Asia/Tokyo /etc/localtime
+# composefs の / は再マウントできず systemd-remount-fs.service が失敗するので、/ の行を無効にする
+sed -i '/^[^#][^ \\t]*[ \\t]\\+\\/[ \\t]/s/^/#/' /etc/fstab
+%end
+"""

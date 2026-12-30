@@ -1,0 +1,9 @@
+#!/bin/bash
+# tmux セッション内で claude を起動し、セッションが終わるまで待つ (中身は tmux -L claude attach)。
+# claude が終了するとセッションも消えるので、このスクリプトも終了し systemd が再起動する
+set -eu
+tmux -L claude kill-server 2>/dev/null || true
+tmux -L claude new-session -d -s claude -c "$HOME/Sources" "$HOME/.local/bin/claude"
+while tmux -L claude has-session -t claude 2>/dev/null; do
+    sleep 5
+done

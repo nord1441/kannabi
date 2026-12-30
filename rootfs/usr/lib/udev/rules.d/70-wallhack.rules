@@ -1,0 +1,4 @@
+# WALLHACK のキーボード (K-001 など) を Web コンフィギュレータ (WebHID) で設定できるようにする。
+# 更新モードで製品IDが変わっても効くよう、ベンダーIDだけで指定する。
+# uaccess を効かせるため、ファイル名は 73-seat-late.rules より前にする。
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3879", TAG+="uaccess"

@@ -1,0 +1,7 @@
+[insync]
+name=insync repo
+baseurl=http://yum.insync.io/fedora/$releasever/
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-insync
+enabled=1
+metadata_expire=120m

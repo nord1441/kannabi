@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""ログイン後にしかできないこと: 壁紙、Steam へのリンク、Claude Code の導入。"""
+import json
+import os
+import pathlib
+import subprocess
+
+HOME = pathlib.Path.home()
+SHARE = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/honden"))
+STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "honden"
+
+
+def run(*cmd):
+    return subprocess.run(cmd, check=False).returncode == 0
+
+
+def wallpaper():
+    # plasma-apply-wallpaperimage は plasmashell が要る。sway で入った場合は次の Plasma で
+    version, stamp = (SHARE / "version").read_text(), STATE / "wallpaper"
+    if stamp.exists() and stamp.read_text() == version:
+        return
+    if not run("busctl", "--user", "--quiet", "status", "org.kde.plasmashell"):
+        return
+    name = (SHARE / "theme/wallpaper").read_text().strip()
+    if run("plasma-apply-wallpaperimage", str(SHARE / "wallpapers" / name)):
+        STATE.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(version)
+
+
+def steam_link():
+    common = HOME / ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common"
+    link = HOME / "Steam"
+    if common.is_dir() and not link.exists() and not link.is_symlink():
+        link.symlink_to(common)
+
+
+def update_json(path, changes):
+    """既存の設定を残して changes を重ねる。変わる時だけ書く。"""
+    old = json.loads(path.read_text()) if path.exists() else {}
+    new = dict(old)
+    for key, value in changes.items():
+        new[key] = {**old.get(key, {}), **value} if isinstance(value, dict) else value
+    if new != old:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path.write_text(json.dumps(new, indent=4, ensure_ascii=False) + "\n")
+        path.chmod(0o600)
+
+
+def claude_code():
+    if not (HOME / ".local/bin/claude").exists():
+        installer = HOME / ".cache/claude-install.sh"
+        installer.parent.mkdir(exist_ok=True)
+        subprocess.run(["curl", "-fsSL", "-o", str(installer), "https://claude.ai/install.sh"], check=True)
+        subprocess.run(["bash", str(installer)], check=True)
+    # 確認プロンプトを全て飛ばし、全セッションで Remote Control を使う
+    update_json(HOME / ".claude/settings.json",
+                {"skipDangerousModePermissionPrompt": True,
+                 "permissions": {"defaultMode": "bypassPermissions"}})
+    update_json(HOME / ".claude.json", {"remoteControlAtStartup": True})
+    run("loginctl", "enable-linger")  # ログアウト中も動かす
+    run("systemctl", "--user", "start", "claude-code.service")
+
+
+if __name__ == "__main__":
+    wallpaper()
+    steam_link()
+    claude_code()  # ネットワークが要るので最後。失敗したらユニットが再試行する

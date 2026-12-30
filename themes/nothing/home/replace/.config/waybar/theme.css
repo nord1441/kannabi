@@ -1,0 +1,14 @@
+@define-color bg #141618;
+@define-color surface #202326;
+@define-color surface_alt #292c30;
+@define-color fg #fcfcfc;
+@define-color fg_dim #a1a9b1;
+@define-color accent #ffffff;
+@define-color accent_fg #000000;
+@define-color urgent #da4453;
+@define-color urgent_fg #ffffff;
+@define-color good #27ae60;
+
+* {
+    font-family: 'Doto', 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
+}

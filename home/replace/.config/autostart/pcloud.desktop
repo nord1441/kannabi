@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=pCloud
+Exec=/bin/sh -c "exec ~/.local/bin/pCloud.AppImage --no-sandbox"
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,8 @@
+[Unit]
+Description=connectPan
+RefuseManualStart=no
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/connectPan.sh "%i"

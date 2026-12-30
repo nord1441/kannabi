@@ -1,0 +1,4 @@
+[Mount]
+What=/dev/sdb1
+Where=/var/mnt/backup2
+Type=ext4

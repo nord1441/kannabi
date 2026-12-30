@@ -1,0 +1,112 @@
+#!/usr/bin/python3
+"""イメージに焼き込んだ設定をホームに届ける (デスクトップ開始前)。
+
+層は /usr/share/honden/home と /usr/share/honden/theme/home の順。それぞれ
+  replace/  丸ごと置き換える (元の内容は ~/.local/state/honden/backup に残す)
+  merge/    書いてあるキーだけを書き換える (KDE の rc ファイルなど)
+  once/     無い時だけ置く
+定義が変わっていなければ何もしない。--force で適用し直す。
+"""
+import datetime
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+
+XDG_DIRS = {"デスクトップ": "Desktop", "ダウンロード": "Downloads", "テンプレート": "Templates",
+            "公開": "Public", "ドキュメント": "Documents", "音楽": "Music",
+            "画像": "Pictures", "ビデオ": "Videos"}
+
+
+def merge(src, dst):
+    """src の [セクション] key=value を dst に反映した文字列を返す。他の行は変えない。"""
+    lines = dst.splitlines()
+    section = None
+    for line in src.splitlines():
+        if line.startswith("["):
+            section = line
+            if section not in lines:
+                lines += ([""] if lines else []) + [section]
+        elif "=" in line and section and not line.startswith("#"):
+            key = line.split("=", 1)[0].strip()
+            start = lines.index(section) + 1
+            end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
+            for i in range(start, end):
+                if lines[i].split("=", 1)[0].strip() == key:
+                    lines[i] = line
+                    break
+            else:
+                while end > start and not lines[end - 1].strip():
+                    end -= 1
+                lines.insert(end, line)
+    return "\n".join(lines) + "\n"
+
+
+def install(src, dst):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    # copy2 は使わない。ostree のファイルは更新日時が固定なので、引き継ぐと変更が分からなくなる
+    shutil.copyfile(src, dst)
+    dst.chmod(src.stat().st_mode & 0o777 | 0o200)
+
+
+def apply(layers, home, backup):
+    def save(dst):
+        kept = backup / dst.relative_to(home)
+        # 同じファイルを2つの層が書く場合も、残すのは適用前の内容
+        if dst.exists() and not kept.exists():
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(dst, kept)
+
+    for layer in layers:
+        for mode in ("replace", "merge", "once"):
+            root = layer / mode
+            for src in sorted(p for p in root.rglob("*") if p.is_file()):
+                dst = home / src.relative_to(root)
+                if mode == "once":
+                    if not dst.exists():
+                        install(src, dst)
+                elif mode == "replace":
+                    if not dst.exists() or dst.read_bytes() != src.read_bytes():
+                        save(dst)
+                        install(src, dst)
+                else:
+                    old = dst.read_text() if dst.exists() else ""
+                    new = merge(src.read_text(), old)
+                    if new != old:
+                        save(dst)
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        dst.write_text(new)
+
+
+def english_xdg_dirs(home):
+    for ja, en in XDG_DIRS.items():
+        if (home / ja).is_dir() and not (home / en).exists():
+            (home / ja).rename(home / en)
+    subprocess.run(["xdg-user-dirs-update", "--force"], env=os.environ | {"LC_ALL": "C"}, check=False)
+
+
+def main(argv):
+    if argv[:1] == ["--merge"]:  # ビルド時にも使う
+        src, dst = map(pathlib.Path, argv[1:])
+        dst.write_text(merge(src.read_text(), dst.read_text() if dst.exists() else ""))
+        return
+    share = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/honden"))
+    home = pathlib.Path.home()
+    state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "honden"
+    version = (share / "version").read_text()
+    stamp = state / "user"
+    if argv != ["--force"] and stamp.exists() and stamp.read_text() == version:
+        return
+    backup = state / "backup" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    english_xdg_dirs(home)
+    apply([share / "home", share / "theme/home"], home, backup)
+    (home / "Sources").mkdir(exist_ok=True)  # claude-code.service の作業ディレクトリ
+    for line in (share / "theme/gsettings").read_text().splitlines():
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", *line.split()], check=False)
+    state.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(version)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

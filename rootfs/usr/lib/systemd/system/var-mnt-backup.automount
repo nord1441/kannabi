@@ -1,0 +1,4 @@
+[Automount]
+Where=/var/mnt/backup
+[Install]
+WantedBy=multi-user.target

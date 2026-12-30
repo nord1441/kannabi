@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the flatpaks of this image
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/honden-flatpaks
+# ネットワークがまだ無い場合に備える
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

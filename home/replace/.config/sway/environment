@@ -1,0 +1,7 @@
+# Kinoite に重ねた sway 専用の環境変数。start-sway が読むので Plasma には効かない
+# (~/.config/environment.d に置くと Plasma にも効く)。
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+QT_QPA_PLATFORM=wayland
+# Qt アプリは sway でも KDE のテーマ (kdeglobals) に揃える
+QT_QPA_PLATFORMTHEME=kde

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run shutdown daily and boot(rtc)
+
+[Timer]
+OnCalendar=*-*-* 21:00:00
+# 既定の1分だと発火が遅れて .service の ExecCondition の時間幅から外れることがある
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

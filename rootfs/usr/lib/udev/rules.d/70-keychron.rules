@@ -1,0 +1,4 @@
+# Keychron (Nape Pro、Link-KM レシーバーなど) を Keychron Launcher (WebHID) で設定・ファームウェア更新できるようにする。
+# 更新モードで製品IDが変わっても効くよう、ベンダーIDだけで指定する。
+# uaccess を効かせるため、ファイル名は 73-seat-late.rules より前にする。
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", TAG+="uaccess"

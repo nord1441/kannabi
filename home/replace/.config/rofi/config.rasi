@@ -1,0 +1,101 @@
+/* 色とフォントはテーマごと (themes/<名前>/rofi-theme.rasi) */
+@import "theme.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    width:            40%;
+    background-color: @bg;
+    border:           2px solid;
+    border-color:     @border;
+    border-radius:    8px;
+    padding:          20px;
+}
+
+mainbox {
+    spacing: 10px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border:           1px solid;
+    border-color:     @accent;
+    border-radius:    4px;
+    padding:          8px 12px;
+    children:         [ prompt, textbox-prompt-colon, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str:    ":";
+    text-color: @accent;
+    margin: 0 8px 0 0;
+}
+
+entry {
+    placeholder:       "Search...";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines:    12;
+    columns:  1;
+    spacing:  4px;
+    scrollbar: false;
+}
+
+element {
+    padding:       8px 12px;
+    border-radius: 4px;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element normal.urgent {
+    background-color: transparent;
+    text-color:       @urgent;
+}
+
+element normal.active {
+    background-color: transparent;
+    text-color:       @accent;
+}
+
+element selected.normal {
+    background-color: @bg-sel;
+    text-color:       @sel-fg;
+}
+
+element selected.urgent {
+    background-color: @urgent;
+    text-color:       @urgent-fg;
+}
+
+element selected.active {
+    background-color: @bg-sel;
+    text-color:       @sel-fg;
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element-icon {
+    size: 1.2em;
+    margin: 0 8px 0 0;
+}
+
+element-text {
+    highlight: bold underline;
+}

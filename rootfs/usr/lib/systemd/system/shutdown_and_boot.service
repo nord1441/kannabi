@@ -1,0 +1,11 @@
+[Unit]
+Description=Run shutdown daily and boot(rtc)
+RefuseManualStart=no
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+# スリープ中に21:00を過ぎると復帰直後にタイマーが発火するので、21:00:00〜21:00:29以外は実行しない
+# (時刻は shutdown_and_boot.timer の OnCalendar と合わせる)
+ExecCondition=/bin/sh -c 'case "$$(date +%%H%%M%%S)" in 2100[0-2]?) ;; *) exit 1 ;; esac'
+ExecStart=/usr/bin/shutdown_and_boot.sh "10"

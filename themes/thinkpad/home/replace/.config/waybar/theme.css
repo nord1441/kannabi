@@ -1,0 +1,14 @@
+@define-color bg #0a0a0a;
+@define-color surface #1a1a1a;
+@define-color surface_alt #2a2a2a;
+@define-color fg #d4d4d4;
+@define-color fg_dim #808080;
+@define-color accent #cc0000;
+@define-color accent_fg #ffffff;
+@define-color urgent #ff3333;
+@define-color urgent_fg #ffffff;
+@define-color good #33cc33;
+
+* {
+    font-family: 'Oswald', 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
+}

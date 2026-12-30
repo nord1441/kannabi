@@ -1,0 +1,16 @@
+#!/bin/bash
+# 一覧の flatpak をシステムに入れる。一覧が変わっていなければ何もしない
+set -euo pipefail
+list=/usr/share/honden/flatpaks.list
+stamp=/var/lib/honden/flatpaks
+want=$(sha256sum < "$list")
+[ "$(cat "$stamp" 2>/dev/null)" != "$want" ] || exit 0
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+failed=0
+for app in $(cat "$list"); do
+    # 1つが失敗しても残りは入れる
+    flatpak install --system --noninteractive --or-update flathub "$app" || failed=1
+done
+[ "$failed" = 0 ] || exit 1
+mkdir -p "$(dirname "$stamp")"
+echo "$want" > "$stamp"

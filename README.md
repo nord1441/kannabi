@@ -1,0 +1,94 @@
+# honden
+
+Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
+定義はこのリポジトリが持つ (ansible の `sericea-kinoite_hybrid` から移した。以後は別々に育てる)。
+
+## 中身
+
+| 場所 | 内容 |
+|---|---|
+| `packages.list` | 入れる RPM |
+| `rootfs/` | そのまま `/` に置くファイル (ユニット、udev ルール、スクリプト、dnf リポジトリ) |
+| `home/`、`themes/<名前>/home/` | ホームに配る設定。`replace/` は置き換え、`merge/` は書いてあるキーだけ、`once/` は無い時だけ |
+| `themes/<名前>/` | ログイン画面、壁紙の指定、gsettings |
+| `flatpaks.list` | 入れる Flatpak |
+
+## 起動後にすること
+
+焼き込めないものだけをスクリプトで行う。ansible は使わない。
+
+| いつ | 中身 | スクリプト |
+|---|---|---|
+| ネットワーク接続後 (root) | Flatpak の導入 | `honden-flatpaks` |
+| デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `honden-user-setup` |
+| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、Claude Code の導入 | `honden-session-setup` |
+
+設定の配布は、イメージの中身が変わった時だけ。置き換える前の内容は
+`~/.local/state/honden/backup/` に残る。手動では `honden-user-setup --force`。
+
+入れないもの: desktop-mascot と CharacterChat (非公開リポジトリからのビルド)。
+
+初回は Flatpak の取得に時間がかかる。進み具合は `journalctl -fu honden-flatpaks`。
+
+## ビルド
+
+```bash
+git lfs pull
+podman build -t localhost/honden .        # --build-arg THEME=thinkpad|nothing|y2k (既定は y2k)
+python3 -m unittest discover -s tests
+```
+
+テーマはビルド時に決まる。
+
+## 更新で壊れた時に気付く仕組み
+
+- ビルドの最後に `ci/check.py` が、設定の参照するコマンド、ファイル、KDE のテーマ、sway の設定の読み込みを調べる。
+  欠けていればビルドが失敗し、各機には前のイメージが残る
+- Actions では、配る前に `ci/smoke.sh` が VM で起動し、ログイン画面、Plasma、sway が立ち上がることを確かめる。
+  その時の画面は Actions の artifact `screenshots` に残る (見た目の崩れは画面を見て判断する)
+- 手元で起動テストをする場合 (作業ディレクトリは tmpfs でない場所):
+
+  ```bash
+  sudo podman build -t localhost/honden . && ci/smoke.sh localhost/honden ~/tmpvm/smoke
+  ```
+
+ベースは `kinoite:45` に固定している。次の Fedora へは `Containerfile` を書き換えて上げる。
+
+## クリーンインストール (インストーラー ISO)
+
+```bash
+sudo iso/make-iso.sh                      # レジストリのイメージから
+sudo iso/make-iso.sh localhost/honden     # 手元でビルドしたもの (sudo podman build が要る)
+```
+
+ディスクとユーザーは画面で選ぶ (言語は日本語、時刻は Asia/Tokyo で固定)。
+
+## 今の Kinoite から切り替える
+
+```bash
+systemctl --user disable --now ansible-auto.timer   # 定期実行がパッケージを重ね直さないように
+# ansible が置いたユニットは、イメージのものより優先されるので消す
+rm -f ~/.config/systemd/user/{ansible-auto.{service,timer},claude-code.service,connectPan@.{service,timer}}
+sudo rm -f /etc/sudoers.d/90-ansible-auto
+sudo ostree admin pin 0                             # 今の OS を戻り先にする
+sudo rpm-ostree reset                               # 重ねたパッケージを外す
+sudo podman build -t localhost/honden .
+sudo bootc switch --transport containers-storage localhost/honden
+systemctl reboot
+```
+
+戻すときは `sudo bootc rollback` して再起動。
+
+## デイリービルド
+
+GitHub Actions が毎日 `ghcr.io/nord1441/honden:latest` を作る。secret の登録は要らない。
+
+- pCloud の AppImage は Git LFS に置く。Actions ではキャッシュして、毎日は取り直さない
+- 各機がレジストリから取得する場合は、パッケージを公開するか、`/etc/ostree/auth.json` に認証情報を置く。
+  公開するとイメージに焼き込んだ設定も誰でも読めるようになる
+
+```bash
+sudo bootc switch ghcr.io/nord1441/honden:latest
+```
+
+以後は更新を自動で取得し、次の再起動で適用する。

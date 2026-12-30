@@ -1,0 +1,264 @@
+/* 色とフォントはテーマごと (themes/<名前>/waybar-theme.css) */
+@import url("theme.css");
+
+/* font-size は output eDP-1 の scale を 1.5→1.25 に下げた分の逆方向の補正。
+   論理px指定なのでスケールを下げるとバーが物理的に小さくなってしまう。
+   13px@1.5 = 19.5 device px と等価になるのは 15.6px。切り上げて 16px
+   (= 20.0 device px, 約 102.6%) とし、ほぼ現状維持にしてある。 */
+* {
+    font-size: 16px;
+}
+
+window#waybar {
+    background-color: alpha(@bg, 0.5);
+    border-bottom: 2px solid alpha(@accent, 0.7);
+    color: @fg;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+button {
+    box-shadow: inset 0 -2px transparent;
+    border: none;
+    border-radius: 0;
+}
+
+button:hover {
+    background: inherit;
+    box-shadow: inset 0 -2px @accent;
+}
+
+#workspaces button {
+    padding: 0 5px;
+    background-color: transparent;
+    color: @fg_dim;
+}
+
+#workspaces button:hover {
+    background: alpha(@accent, 0.2);
+    color: @fg;
+}
+
+#workspaces button.focused {
+    background-color: @accent;
+    color: @accent_fg;
+    box-shadow: none;
+}
+
+#workspaces button.urgent {
+    background-color: @urgent;
+    color: @urgent_fg;
+}
+
+#mode {
+    background-color: @accent;
+    color: @accent_fg;
+    box-shadow: none;
+}
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#custom-media,
+#tray,
+#mode,
+#language,
+#idle_inhibitor,
+#scratchpad,
+#power-profiles-daemon,
+#mpd {
+    padding: 0 10px;
+    color: @fg;
+    background-color: alpha(@surface, 0.5);
+    margin: 2px 1px;
+    border-radius: 3px;
+}
+
+#window,
+#workspaces {
+    margin: 0 4px;
+}
+
+.modules-left > widget:first-child > #workspaces {
+    margin-left: 0;
+}
+
+.modules-right > widget:last-child > #workspaces {
+    margin-right: 0;
+}
+
+#clock {
+    background-color: alpha(@surface, 0.5);
+    color: @accent;
+    font-weight: bold;
+}
+
+#battery {
+    background-color: alpha(@surface, 0.5);
+    color: @fg;
+}
+
+#battery.charging, #battery.plugged {
+    color: @good;
+    background-color: alpha(@surface, 0.5);
+}
+
+@keyframes blink {
+    to {
+        background-color: @urgent;
+        color: @urgent_fg;
+    }
+}
+
+#battery.critical:not(.charging) {
+    background-color: alpha(@surface, 0.5);
+    color: @urgent;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+#power-profiles-daemon {
+    padding-right: 15px;
+}
+
+#power-profiles-daemon.performance {
+    color: @urgent;
+}
+
+#power-profiles-daemon.balanced {
+    color: @fg;
+}
+
+#power-profiles-daemon.power-saver {
+    color: @good;
+}
+
+#cpu {
+    color: @fg;
+}
+
+#memory {
+    color: @fg;
+}
+
+#disk {
+    color: @fg;
+}
+
+#backlight {
+    color: @fg;
+}
+
+#network {
+    color: @fg;
+}
+
+#network.disconnected {
+    color: @urgent;
+}
+
+#pulseaudio {
+    color: @fg;
+}
+
+#pulseaudio.muted {
+    color: @fg_dim;
+}
+
+#wireplumber {
+    color: @fg;
+}
+
+#wireplumber.muted {
+    color: @urgent;
+}
+
+#temperature {
+    color: @fg;
+}
+
+#temperature.critical {
+    color: @urgent;
+}
+
+#tray {
+    background-color: alpha(@surface, 0.5);
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @accent;
+    color: @accent_fg;
+}
+
+#idle_inhibitor {
+    color: @fg_dim;
+}
+
+#idle_inhibitor.activated {
+    color: @accent;
+}
+
+#scratchpad {
+    background-color: @surface_alt;
+}
+
+#scratchpad.empty {
+    background-color: transparent;
+}
+
+/* min-width が無いと配列名が "…" に潰れる。waybar は sway/language のラベルを
+   ellipsize 有効で作るので、この widget の最小幅は「…」1文字分しかない。一方
+   modules-center の sway/window は GtkBox の center widget で幅の取り合いに強く、
+   modules-right で唯一縮められる #language だけが割を食う (実測: 配列 us では
+   幅0で消え、jp では "…" になった)。
+   1.5em = 24px は2文字の短縮名 ("jp" 11px 〜 "en" 14px) に余裕があり、
+   切り替えても幅が動かない。 */
+#language {
+    color: @fg;
+    min-width: 1.5em;
+}
+
+#keyboard-state {
+    color: @fg;
+}
+
+#keyboard-state > label.locked {
+    background: alpha(@accent, 0.3);
+}
+
+#privacy-item {
+    padding: 0 5px;
+    color: @accent_fg;
+}
+
+#privacy-item.screenshare {
+    background-color: @accent;
+    color: @accent_fg;
+}
+
+#privacy-item.audio-in {
+    background-color: @accent;
+    color: @accent_fg;
+}
+
+#privacy-item.audio-out {
+    background-color: @accent;
+    color: @accent_fg;
+}

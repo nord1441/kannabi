@@ -1,0 +1,16 @@
+[Unit]
+Description=Claude Code (always running in ~/Sources)
+StartLimitIntervalSec=0
+ConditionPathExists=%h/.local/bin/claude
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/Sources
+ExecStart=/usr/bin/claude-session
+ExecStopPost=-/usr/bin/tmux -L claude kill-server
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

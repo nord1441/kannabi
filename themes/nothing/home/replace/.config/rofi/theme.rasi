@@ -1,0 +1,13 @@
+* {
+    font:       "Doto 11";
+    bg:         #141618ee;
+    bg-alt:     #202326ff;
+    bg-sel:     #ffffffff;
+    sel-fg:     #000000ff;
+    fg:         #fcfcfcff;
+    fg-dim:     #a1a9b1ff;
+    accent:     #ffffffff;
+    border:     #ffffffff;
+    urgent:     #da4453ff;
+    urgent-fg:  #ffffffff;
+}

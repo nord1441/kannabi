@@ -1,0 +1,12 @@
+[Unit]
+Description=Deliver the settings baked into the image to the home directory
+Before=graphical-session-pre.target claude-code.service
+# root や greeter などのシステムユーザーには適用しない
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/honden-user-setup
+
+[Install]
+WantedBy=default.target

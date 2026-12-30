@@ -1,0 +1,13 @@
+# dynabook G83/HU: ACPI GPE 0x6F が暴走 (約500回/秒) し、リッドクローズの suspend が失敗する。
+# 起動時に GPE 0x6F をマスクする (EC 用の 0x6E、lid 検知には影響しない)。他の機種では何もしない
+[Unit]
+Description=Mask runaway ACPI gpe6F (breaks lid-close suspend)
+ConditionPathExists=/sys/firmware/acpi/interrupts/gpe6F
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'grep -qx "dynabook G83/HU" /sys/class/dmi/id/product_name'
+ExecStart=/bin/sh -c 'grep -qw masked /sys/firmware/acpi/interrupts/gpe6F || echo mask > /sys/firmware/acpi/interrupts/gpe6F'
+
+[Install]
+WantedBy=multi-user.target

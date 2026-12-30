@@ -1,1 +1,0 @@
-home/once/.local/bin/pCloud.AppImage filter=lfs diff=lfs merge=lfs -text

@@ -1,9 +1,11 @@
 #!/usr/bin/python3
-"""ログイン後にしかできないこと: 壁紙、Steam へのリンク、Claude Code の導入。"""
+"""ログイン後にしかできないこと: 壁紙、Steam へのリンク、pCloud と Claude Code の導入。"""
+import hashlib
 import json
 import os
 import pathlib
 import subprocess
+import sys
 
 HOME = pathlib.Path.home()
 SHARE = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/honden"))
@@ -34,6 +36,40 @@ def steam_link():
         link.symlink_to(common)
 
 
+# pCloud は固定の直リンクが無いので、公開リンクの API で場所を調べる (AUR の pcloud-drive と同じ方法)。
+# 版を上げる時は code と sha256 を一緒に変える。入れた後は pCloud が自分で更新する
+PCLOUD_API = "https://api.pcloud.com/getpublinkdownload?code=XZxnkBJZl1Cu2pLVUPL944b0yzLvRfTxgQy7"
+PCLOUD_SHA256 = "3c4f0201e06433f86ff6c7bf20d3fb8fd95a5ff6cf4114018ce1aec65292af44"
+
+
+def fetch(url, dst):
+    subprocess.run(["curl", "-fsSL", "-o", str(dst), url], check=True)
+
+
+def install_verified(url, sha256, dst):
+    """取得して中身が一致した時だけ、実行できる形で置く。"""
+    part = dst.with_name(dst.name + ".part")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fetch(url, part)
+    got = hashlib.sha256(part.read_bytes()).hexdigest()
+    if got != sha256:
+        part.unlink()
+        raise RuntimeError(f"{dst.name} の中身が想定と違う: {got}")
+    part.chmod(0o755)
+    part.replace(dst)
+
+
+def pcloud():
+    dst = HOME / ".local/bin/pCloud.AppImage"
+    if dst.exists():
+        return
+    link = json.loads(subprocess.run(["curl", "-fsSL", PCLOUD_API], check=True,
+                                     capture_output=True, text=True).stdout)
+    install_verified(f"https://{link['hosts'][0]}{link['path']}", PCLOUD_SHA256, dst)
+    # ログイン時の自動起動は、まだファイルが無くて何もしていない
+    run("systemctl", "--user", "restart", "app-pcloud@autostart.service")
+
+
 def update_json(path, changes):
     """既存の設定を残して changes を重ねる。変わる時だけ書く。"""
     old = json.loads(path.read_text()) if path.exists() else {}
@@ -62,6 +98,12 @@ def claude_code():
 
 
 if __name__ == "__main__":
-    wallpaper()
-    steam_link()
-    claude_code()  # ネットワークが要るので最後。失敗したらユニットが再試行する
+    failed = False
+    # ネットワークが要るものは後ろ。1つが失敗しても残りは行い、ユニットが再試行する
+    for step in (wallpaper, steam_link, pcloud, claude_code):
+        try:
+            step()
+        except Exception as e:
+            print(f"{step.__name__}: {e}", file=sys.stderr)
+            failed = True
+    sys.exit(failed)

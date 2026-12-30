@@ -1,0 +1,14 @@
+[Unit]
+Description=Layer the packages that the image may not redistribute
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/honden-extras
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

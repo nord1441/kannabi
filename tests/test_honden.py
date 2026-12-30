@@ -1,3 +1,4 @@
+import hashlib
 import importlib.machinery
 import importlib.util
 import json
@@ -87,6 +88,17 @@ class TestClaudeSettings(Tmp):
         self.assertEqual(json.loads(path.read_text()),
                          {"permissions": {"allow": ["x"], "defaultMode": "bypassPermissions"},
                           "theme": "dark"})
+
+
+class TestDownload(Tmp):
+    def test_places_only_the_expected_file(self):
+        session.fetch = lambda url, dst: dst.write_text("app")
+        dst = self.tmp / "bin/app"
+        with self.assertRaises(RuntimeError):
+            session.install_verified("u", "0" * 64, dst)
+        self.assertEqual(list(dst.parent.iterdir()), [])
+        session.install_verified("u", hashlib.sha256(b"app").hexdigest(), dst)
+        self.assertEqual(dst.stat().st_mode & 0o777, 0o755)
 
 
 class TestThemes(unittest.TestCase):

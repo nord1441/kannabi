@@ -5,15 +5,17 @@ theme=$1
 src=$(dirname "$(readlink -f "$0")")
 share=/usr/share/honden
 [ -d "$src/themes/$theme" ] || { echo "不明なテーマ: $theme" >&2; exit 1; }
-# git lfs pull を忘れると、ポインタのまま入ってしまう
-[ "$(stat -c %s "$src/home/once/.local/bin/pCloud.AppImage")" -gt 1000000 ] \
-    || { echo "pCloud.AppImage が LFS のポインタのまま: git lfs pull" >&2; exit 1; }
 
 cp -r --no-preserve=ownership "$src/rootfs/." /
 curl -fsSL -o /etc/pki/rpm-gpg/RPM-GPG-KEY-insync https://d2t3ff60b2tol4.cloudfront.net/repomd.xml.key
 # 弱い依存関係は rpm-ostree と同じく入れる
 dnf -y install $(grep -v '^#' "$src/packages.list")
-dnf -y swap noopenh264 openh264 --allowerasing
+# 再配布できない insync と openh264 は入れず、起動後に rpm-ostree で重ねる (honden-extras)。
+# rpm-ostree は /etc/yum.repos.d しか読まないが、このベースは空なので Fedora の定義を置く
+cp /usr/share/dnf5/repos.d/{fedora,fedora-updates,fedora-cisco-openh264}.repo /etc/yum.repos.d/
+# パッケージを重ねると bootc upgrade は使えないので、更新は rpm-ostree で取得して次の再起動で適用する
+sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
+grep -q '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf
 
 mkdir -p $share /usr/share/fonts/honden
 cp -r "$src/home" "$src/wallpapers" "$src/flatpaks.list" $share/
@@ -28,7 +30,7 @@ echo 'LANG=ja_JP.UTF-8' > /etc/locale.conf
 (cd $share && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16) > /tmp/version
 mv /tmp/version $share/version
 
-systemctl enable acpi-gpe-mask.service honden-flatpaks.service bootc-fetch-apply-updates.timer
+systemctl enable acpi-gpe-mask.service honden-flatpaks.service honden-extras.service rpm-ostreed-automatic.timer
 systemctl --global enable honden-user.service honden-session.service claude-code.service \
     app-dev.lizardbyte.app.Sunshine.service
 

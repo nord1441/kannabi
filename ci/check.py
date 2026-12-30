@@ -20,7 +20,7 @@ ROOTFS = pathlib.Path(__file__).resolve().parents[1] / "rootfs"
 # 設定やスクリプトが名前で呼ぶもの
 COMMANDS = """sway swaymsg swaybg swayidle swaylock waybar rofi foot dunst fcitx5 grimshot wl-paste clipman
 pavucontrol playerctl brightnessctl jq tmux flatpak gsettings busctl loginctl curl
-xdg-user-dirs-update plasma-apply-wallpaperimage fusermount""".split()
+xdg-user-dirs-update plasma-apply-wallpaperimage fusermount rpm-ostree""".split()
 
 FILES = """/usr/share/wayland-sessions/plasma.desktop
 /usr/share/wayland-sessions/sway.desktop

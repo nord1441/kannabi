@@ -1,0 +1,10 @@
+#!/bin/bash
+# 再配布できないのでイメージに入れていないパッケージを重ねる。次の再起動で有効になる
+set -euo pipefail
+# 予約済みのものも含めて調べる (deployments の先頭が次に起動するもの)
+has() { rpm-ostree status --json | jq -e --arg k "$1" --arg v "$2" '.deployments[0][$k] // [] | tostring | contains($v)' > /dev/null; }
+# 片方の配布元が落ちていても、もう片方は入れる
+failed=0
+has requested-base-removals noopenh264 || rpm-ostree override remove noopenh264 --install openh264 || failed=1
+has requested-packages insync || rpm-ostree install insync || failed=1
+exit $failed

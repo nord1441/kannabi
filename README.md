@@ -20,8 +20,9 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 | いつ | 中身 | スクリプト |
 |---|---|---|
 | ネットワーク接続後 (root) | Flatpak の導入 | `honden-flatpaks` |
+| ネットワーク接続後 (root) | insync と openh264 を重ねる (次の再起動で有効) | `honden-extras` |
 | デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `honden-user-setup` |
-| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、Claude Code の導入 | `honden-session-setup` |
+| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code の導入 | `honden-session-setup` |
 
 設定の配布は、イメージの中身が変わった時だけ。置き換える前の内容は
 `~/.local/state/honden/backup/` に残る。手動では `honden-user-setup --force`。
@@ -33,7 +34,6 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 ## ビルド
 
 ```bash
-git lfs pull
 podman build -t localhost/honden .        # --build-arg THEME=thinkpad|nothing|y2k (既定は y2k)
 python3 -m unittest discover -s tests
 ```
@@ -54,6 +54,13 @@ python3 -m unittest discover -s tests
 
 ベースは `kinoite:45` に固定している。次の Fedora へは `Containerfile` を書き換えて上げる。
 
+## イメージに入れないもの (再配布の権利のため)
+
+pCloud、insync、openh264 は各機が配布元から取得する。取得できるまで、また反映の再起動までは使えない。
+
+Claude Code は確認なし (bypassPermissions) と Remote Control を有効にして常駐する。
+このイメージを使うと、ログインした人の環境がそうなる。
+
 ## クリーンインストール (インストーラー ISO)
 
 ```bash
@@ -61,7 +68,8 @@ sudo iso/make-iso.sh                      # レジストリのイメージから
 sudo iso/make-iso.sh localhost/honden     # 手元でビルドしたもの (sudo podman build が要る)
 ```
 
-ディスクとユーザーは画面で選ぶ (言語は日本語、時刻は Asia/Tokyo で固定)。
+ディスクとユーザーは画面で選ぶ。インストーラーの画面は英語でキーボード配列は us (記号を含むパスワードは注意)。
+入れた後の言語は日本語、時刻は Asia/Tokyo で固定。
 
 ## 今の Kinoite から切り替える
 
@@ -79,16 +87,19 @@ systemctl reboot
 
 戻すときは `sudo bootc rollback` して再起動。
 
-## デイリービルド
+insync と openh264 を重ねた後は `bootc switch` / `bootc upgrade` が使えないので、
+参照先の変更は `rpm-ostree rebase`、手動の更新は `rpm-ostree upgrade` で行う。
 
-GitHub Actions が毎日 `ghcr.io/nord1441/honden:latest` を作る。secret の登録は要らない。
+## 週次ビルド
 
-- pCloud の AppImage は Git LFS に置く。Actions ではキャッシュして、毎日は取り直さない
+GitHub Actions が金曜の夜 (22:00 JST) と `main` への push で `ghcr.io/nord1441/honden:latest` を作る。
+土曜に結果を確認し、失敗していたら直す (失敗した週は、各機は前のイメージのまま)。secret の登録は要らない。
+
 - 各機がレジストリから取得する場合は、パッケージを公開するか、`/etc/ostree/auth.json` に認証情報を置く。
   公開するとイメージに焼き込んだ設定も誰でも読めるようになる
 
 ```bash
-sudo bootc switch ghcr.io/nord1441/honden:latest
+sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/nord1441/honden:latest
 ```
 
 以後は更新を自動で取得し、次の再起動で適用する。

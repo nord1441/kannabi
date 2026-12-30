@@ -98,11 +98,15 @@ wait_for "起動" root true
 wait_for "ログイン画面" root 'loginctl --no-legend | grep -q greeter'
 sleep 20
 screenshot login
+# 重ねるパッケージは次の再起動で有効になる。途中で再起動しないように待つ
+wait_for "insync と openh264 の予約" root 'test "$(systemctl show honden-extras -p ActiveState --value)" = inactive && test "$(systemctl show honden-extras -p Result --value)" = success'
 
 autologin plasma
+wait_for "insync と openh264" root 'rpm -q insync openh264'
 wait_for "plasmashell" tester 'pgrep -x plasmashell'
 wait_for "設定の配布" succeeded honden-user.service
 wait_for "ログイン後の処理" succeeded honden-session.service
+wait_for "pCloud の取得" tester 'test -x ~/.local/bin/pCloud.AppImage'
 wait_for "壁紙の適用" tester 'test -f ~/.local/state/honden/wallpaper'
 sleep 30
 screenshot plasma

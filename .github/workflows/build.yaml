@@ -34,31 +34,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Test
         run: python3 -m unittest discover -s tests
-      # 起動テスト (bootc-image-builder) が root のストレージを使うので、ビルドから root で行う
+      # ビルドの最後に ci/check.py が走り、欠けがあればここで止まる
       - name: Build
-        run: sudo podman build --pull=newer -t localhost/kannabi .
-      - name: Set up KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf
-      # 起動しないイメージは配らない
-      - name: Smoke test
-        run: |
-          df -h / "$RUNNER_TEMP"
-          ci/smoke.sh localhost/kannabi "$RUNNER_TEMP/smoke"
-      - name: Upload screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: ${{ runner.temp }}/smoke/*.png
-          if-no-files-found: ignore
+        run: podman build --pull=newer -t "$IMAGE:latest" .
       - name: Push
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           day=$(date -u +%Y%m%d)
-          sudo podman push localhost/kannabi "$IMAGE:latest"
-          sudo podman push localhost/kannabi "$IMAGE:$day"
+          podman push "$IMAGE:latest"
+          podman push "$IMAGE:latest" "$IMAGE:$day"

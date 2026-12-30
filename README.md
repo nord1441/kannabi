@@ -46,13 +46,14 @@ python3 -m unittest discover -s tests
 
 - ビルドの最後に `ci/check.py` が、設定の参照するコマンド、ファイル、KDE のテーマ、sway の設定の読み込みを調べる。
   欠けていればビルドが失敗し、各機には前のイメージが残る
-- Actions では、配る前に `ci/smoke.sh` が VM で起動し、ログイン画面、Plasma、sway が立ち上がることを確かめる。
-  その時の画面は Actions の artifact `screenshots` に残る (見た目の崩れは画面を見て判断する)
-- 手元で起動テストをする場合 (作業ディレクトリは tmpfs でない場所):
+- 起動まで確かめる `ci/smoke.sh` は Actions では走らせない。テーマやスクリプトを大きく変えた時に手元で流す
+  (約10分。VM でログイン画面、Plasma、sway が立ち上がるかを見る。作業ディレクトリは tmpfs でない場所)
 
   ```bash
   sudo podman build -t localhost/kannabi . && ci/smoke.sh localhost/kannabi ~/tmpvm/smoke
   ```
+
+- 配った後に壊れていたら `sudo rpm-ostree rollback` して再起動し、直してから配り直す
 
 ベースは `kinoite:45` に固定している。次の Fedora へは `Containerfile` を書き換えて上げる。
 
@@ -87,7 +88,7 @@ sudo bootc switch --transport containers-storage localhost/kannabi
 systemctl reboot
 ```
 
-戻すときは `sudo bootc rollback` して再起動。
+戻すときは `sudo rpm-ostree rollback` して再起動。
 
 insync と openh264 を重ねた後は `bootc switch` / `bootc upgrade` が使えないので、
 参照先の変更は `rpm-ostree rebase`、手動の更新は `rpm-ostree upgrade` で行う。

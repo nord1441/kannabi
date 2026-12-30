@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the selected theme to the login screen
+Before=plasmalogin.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/kannabi-theme --system
+
+[Install]
+WantedBy=multi-user.target

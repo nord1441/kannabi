@@ -103,6 +103,10 @@ wait_for "pCloud の取得" tester 'test -x ~/.local/bin/pCloud.AppImage'
 wait_for "壁紙の適用" tester 'test -f ~/.local/state/kannabi/wallpaper'
 sleep 30
 screenshot plasma
+# テーマの切り替え (kannabi-theme が sudo でする分は root で行う)
+root 'install -d /etc/kannabi && echo y2k > /etc/kannabi/theme && systemctl restart kannabi-theme.service'
+wait_for "ログイン画面のテーマ切り替え" root 'test "$(readlink /var/lib/kannabi/theme)" = /usr/share/kannabi/themes/y2k'
+wait_for "ユーザーのテーマ切り替え" tester 'kannabi-user-setup && gsettings get org.gnome.desktop.interface color-scheme | grep -q prefer-light'
 
 autologin sway
 wait_for "sway" tester 'pgrep -x sway'

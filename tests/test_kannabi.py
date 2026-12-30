@@ -62,11 +62,14 @@ class TestApply(Tmp):
     def test_applies_only_when_the_image_changes(self):
         self.write("share/version", "1\n")
         self.write("share/home/replace/f", "image\n")
-        self.write("share/theme/gsettings", "")
+        self.write("share/default-theme", "dark\n")
+        self.write("share/themes/dark/gsettings", "")
+        self.write("share/themes/light/gsettings", "")
+        self.write("share/themes/light/home/replace/t", "light\n")
         fake = self.write("bin/xdg-user-dirs-update", "#!/bin/sh\n")
         fake.chmod(0o755)
-        env = dict(os.environ, HOME=str(self.tmp / "home"), HONDEN_SHARE=str(self.tmp / "share"),
-                   XDG_STATE_HOME=str(self.tmp / "state"), PATH=f"{fake.parent}:{os.environ['PATH']}")
+        env = dict(os.environ, HOME=str(self.tmp / "home"), KANNABI_SHARE=str(self.tmp / "share"),
+                   XDG_STATE_HOME=str(self.tmp / "state"), KANNABI_THEME_FILE=str(self.tmp / "choice"), PATH=f"{fake.parent}:{os.environ['PATH']}")
         (self.tmp / "home/ダウンロード").mkdir(parents=True)
 
         def run():
@@ -79,6 +82,13 @@ class TestApply(Tmp):
         self.assertEqual(run(), "mine\n")
         self.write("share/version", "2\n")
         self.assertEqual(run(), "image\n")
+        # テーマを変えると、イメージが同じでも配り直す。無いテーマの指定は既定に戻る
+        self.write("choice", "light\n")
+        run()
+        self.assertEqual((self.tmp / "home/t").read_text(), "light\n")
+        self.write("choice", "gone\n")
+        current = subprocess.run([BIN / "kannabi-theme", "--current"], env=env, capture_output=True, text=True)
+        self.assertEqual(current.stdout, "dark\n")
 
 
 class TestClaudeSettings(Tmp):
@@ -115,6 +125,32 @@ class TestFlatpaks(Tmp):
             "install --system --noninteractive --or-update flathub org.example.A",
             "info --system org.example.B",
             "install --system --noninteractive --from https://example.org/b.flatpakref"])
+
+
+class TestThemeCommand(Tmp):
+    def test_switches_only_to_an_existing_theme(self):
+        self.write("share/default-theme", "dark\n")
+        for name in ("dark", "light"):
+            self.write(f"share/themes/{name}/gsettings", "")
+        for name in ("sudo", "systemctl", "kannabi-user-setup"):
+            # sudo は中身をそのまま実行し、他は呼ばれたことを記録する
+            body = 'case "$1" in install) ;; *) exec "$@" ;; esac' if name == "sudo" else f'echo {name} "$@" >> "$LOG"'
+            self.write(f"bin/{name}", f"#!/bin/sh\n{body}\n").chmod(0o755)
+        env = dict(os.environ, PATH=f"{self.tmp}/bin:{os.environ['PATH']}", LOG=str(self.tmp / "log"),
+                   KANNABI_SHARE=str(self.tmp / "share"), KANNABI_THEME_FILE=str(self.tmp / "choice"))
+        env.pop("SWAYSOCK", None)
+
+        def theme(*args):
+            return subprocess.run([BIN / "kannabi-theme", *args], env=env, capture_output=True, text=True)
+
+        for bad in ("gone", "../themes", "."):
+            self.assertNotEqual(theme(bad).returncode, 0, bad)
+        self.assertFalse((self.tmp / "choice").exists())
+        self.assertEqual(theme("light").returncode, 0)
+        self.assertEqual(theme("--current").stdout, "light\n")
+        self.assertEqual((self.tmp / "log").read_text().splitlines(), [
+            "systemctl restart kannabi-theme.service", "kannabi-user-setup",
+            "systemctl --user restart --no-block kannabi-session.service"])
 
 
 class TestThemes(unittest.TestCase):

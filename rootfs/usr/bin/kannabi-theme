@@ -1,0 +1,49 @@
+#!/bin/bash
+# テーマを切り替える。
+#   kannabi-theme            今のテーマと選べるテーマを表示
+#   kannabi-theme <名前>     切り替える (ログイン画面の分は sudo を使う)
+# 選んだ名前は /etc/kannabi/theme に残り、イメージを更新しても変わらない。
+#
+# 内部用: --current は今のテーマ名を出力、--system は root でログイン画面の分を反映する
+set -euo pipefail
+share=${KANNABI_SHARE:-/usr/share/kannabi}
+choice=${KANNABI_THEME_FILE:-/etc/kannabi/theme}
+
+current() {
+    local name
+    name=$(cat "$choice" 2>/dev/null || true)
+    # 指定が無いか、そのテーマが無くなった場合はビルド時の既定
+    if [ -z "$name" ] || [ ! -d "$share/themes/$name" ]; then
+        name=$(cat "$share/default-theme")
+    fi
+    echo "$name"
+}
+
+case "${1:-}" in
+    "")
+        echo "今のテーマ: $(current)"
+        echo "選べるテーマ: $(ls "$share/themes" | tr '\n' ' ')"
+        ;;
+    --current)
+        current
+        ;;
+    --system)
+        # greeter の設定は /var/lib/kannabi/theme を指している (tmpfiles.d)
+        mkdir -p /var/lib/kannabi
+        ln -sfn "$share/themes/$(current)" /var/lib/kannabi/theme
+        kannabi-user-setup --merge /var/lib/kannabi/theme/plasmalogin.conf /etc/plasmalogin.conf
+        ;;
+    *)
+        [ "$(id -u)" -ne 0 ] || { echo "sudo を付けずに実行する" >&2; exit 1; }
+        [ -d "$share/themes/$1" ] && [[ $1 != */* && $1 != .* ]] \
+            || { echo "不明なテーマ: $1 ($(ls "$share/themes" | tr '\n' ' '))" >&2; exit 1; }
+        sudo install -d /etc/kannabi
+        echo "$1" | sudo tee "$choice" > /dev/null
+        sudo systemctl restart kannabi-theme.service
+        kannabi-user-setup
+        # 開いているセッションに反映できる分。残りはログインし直した後
+        systemctl --user restart --no-block kannabi-session.service || true
+        if [ -n "${SWAYSOCK:-}" ]; then swaymsg reload || true; fi
+        echo "テーマを $1 にした。ログインし直すと全体に反映される"
+        ;;
+esac

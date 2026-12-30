@@ -40,7 +40,12 @@ podman build -t localhost/kannabi .        # --build-arg THEME=thinkpad|nothing|
 python3 -m unittest discover -s tests
 ```
 
-テーマはビルド時に決まる。
+`--build-arg THEME` は既定のテーマ。全テーマがイメージに入るので、各機で切り替えられる。
+
+```bash
+kannabi-theme              # 今のテーマと一覧
+kannabi-theme y2k          # 切り替え (ログイン画面の分は sudo)。全体の反映はログインし直した後
+```
 
 ## 更新で壊れた時に気付く仕組み
 

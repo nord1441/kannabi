@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 """イメージに焼き込んだ設定をホームに届ける (デスクトップ開始前)。
 
-層は /usr/share/kannabi/home と /usr/share/kannabi/theme/home の順。それぞれ
+層は /usr/share/kannabi/home と、選んだテーマ (kannabi-theme) の home の順。それぞれ
   replace/  丸ごと置き換える (元の内容は ~/.local/state/kannabi/backup に残す)
   merge/    書いてあるキーだけを書き換える (KDE の rc ファイルなど)
   once/     無い時だけ置く
-定義が変わっていなければ何もしない。--force で適用し直す。
+定義もテーマも変わっていなければ何もしない。--force で適用し直す。
 """
 import datetime
 import os
@@ -86,23 +86,29 @@ def english_xdg_dirs(home):
     subprocess.run(["xdg-user-dirs-update", "--force"], env=os.environ | {"LC_ALL": "C"}, check=False)
 
 
+def current_theme():
+    command = pathlib.Path(__file__).with_name("kannabi-theme")
+    return subprocess.run([command, "--current"], check=True, capture_output=True, text=True).stdout.strip()
+
+
 def main(argv):
     if argv[:1] == ["--merge"]:  # ビルド時にも使う
         src, dst = map(pathlib.Path, argv[1:])
         dst.write_text(merge(src.read_text(), dst.read_text() if dst.exists() else ""))
         return
-    share = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/kannabi"))
+    share = pathlib.Path(os.environ.get("KANNABI_SHARE", "/usr/share/kannabi"))
     home = pathlib.Path.home()
     state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "kannabi"
-    version = (share / "version").read_text()
+    theme = current_theme()
+    version = (share / "version").read_text().strip() + " " + theme
     stamp = state / "user"
     if argv != ["--force"] and stamp.exists() and stamp.read_text() == version:
         return
     backup = state / "backup" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     english_xdg_dirs(home)
-    apply([share / "home", share / "theme/home"], home, backup)
+    apply([share / "home", share / "themes" / theme / "home"], home, backup)
     (home / "Sources").mkdir(exist_ok=True)  # claude-code.service の作業ディレクトリ
-    for line in (share / "theme/gsettings").read_text().splitlines():
+    for line in (share / "themes" / theme / "gsettings").read_text().splitlines():
         subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", *line.split()], check=False)
     state.mkdir(parents=True, exist_ok=True)
     stamp.write_text(version)

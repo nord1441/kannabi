@@ -71,10 +71,10 @@ def kde_references(layers):
             yield f"/usr/lib64/qt6/plugins/styles/{widget.lower()}6.so", f
 
 
-def sway_config_errors():
+def sway_config_errors(theme):
     with tempfile.TemporaryDirectory() as tmp:
         home = pathlib.Path(tmp) / "home"
-        for layer in (SHARE / "home/replace", SHARE / "theme/home/replace"):
+        for layer in (SHARE / "home/replace", theme / "home/replace"):
             shutil.copytree(layer, home, dirs_exist_ok=True)
         # sway の実行ファイルは権限属性付きで、コンテナ内では実行できないので複製する
         sway = shutil.copyfile(shutil.which("sway"), f"{tmp}/sway")
@@ -83,13 +83,14 @@ def sway_config_errors():
                             "WLR_RENDERER": "pixman", "WLR_LIBINPUT_NO_DEVICES": "1"}
         env.pop("XDG_CONFIG_HOME", None)
         result = subprocess.run([sway, "-C"], env=env, capture_output=True, text=True)
-        return [] if result.returncode == 0 else [f"sway の設定が読めない:\n{result.stderr}"]
+        return [] if result.returncode == 0 else [f"sway の設定が読めない ({theme.name}):\n{result.stderr}"]
 
 
 def main():
     errors = [f"コマンドが無い: {c}" for c in COMMANDS if not shutil.which(c)]
     errors += [f"ファイルが無い: {f}" for f in FILES if not os.path.exists(f)]
-    homes = [SHARE / "home", SHARE / "theme"]
+    themes = sorted((SHARE / "themes").iterdir())
+    homes = [SHARE / "home", *themes]
     ours = [p for d in homes for p in d.rglob("*") if p.is_file() and p.stat().st_size < 1_000_000
             and p.suffix != ".png"]
     ours += [pathlib.Path("/") / p.relative_to(ROOTFS) for p in ROOTFS.rglob("*")
@@ -97,14 +98,16 @@ def main():
     for path, source in list(referenced_paths(ours)) + list(kde_references(homes)):
         if not os.path.exists(path):
             errors.append(f"{source} が参照する {path} が無い")
-    wallpaper = SHARE / "wallpapers" / (SHARE / "theme/wallpaper").read_text().strip()
-    if not wallpaper.is_file():
-        errors.append(f"壁紙が無い: {wallpaper}")
+    for theme in themes:
+        wallpaper = SHARE / "wallpapers" / (theme / "wallpaper").read_text().strip()
+        if not wallpaper.is_file():
+            errors.append(f"壁紙が無い: {wallpaper}")
     try:
         pwd.getpwnam("plasmalogin")
     except KeyError:
         errors.append("ログイン画面のユーザー plasmalogin が無い")
-    errors += sway_config_errors()
+    for theme in themes:
+        errors += sway_config_errors(theme)
     for e in sorted(set(errors)):
         print(f"check: {e}", file=sys.stderr)
     return 1 if errors else 0

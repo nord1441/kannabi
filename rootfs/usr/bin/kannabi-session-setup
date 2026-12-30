@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 HOME = pathlib.Path.home()
-SHARE = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/kannabi"))
+SHARE = pathlib.Path(os.environ.get("KANNABI_SHARE", "/usr/share/kannabi"))
 STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "kannabi"
 
 
@@ -18,12 +18,14 @@ def run(*cmd):
 
 def wallpaper():
     # plasma-apply-wallpaperimage は plasmashell が要る。sway で入った場合は次の Plasma で
-    version, stamp = (SHARE / "version").read_text(), STATE / "wallpaper"
+    command = pathlib.Path(__file__).with_name("kannabi-theme")
+    theme = subprocess.run([command, "--current"], check=True, capture_output=True, text=True).stdout.strip()
+    version, stamp = (SHARE / "version").read_text().strip() + " " + theme, STATE / "wallpaper"
     if stamp.exists() and stamp.read_text() == version:
         return
     if not run("busctl", "--user", "--quiet", "status", "org.kde.plasmashell"):
         return
-    name = (SHARE / "theme/wallpaper").read_text().strip()
+    name = (SHARE / "themes" / theme / "wallpaper").read_text().strip()
     if run("plasma-apply-wallpaperimage", str(SHARE / "wallpapers" / name)):
         STATE.mkdir(parents=True, exist_ok=True)
         stamp.write_text(version)

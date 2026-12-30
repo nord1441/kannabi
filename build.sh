@@ -30,7 +30,7 @@ echo 'LANG=ja_JP.UTF-8' > /etc/locale.conf
 (cd $share && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16) > /tmp/version
 mv /tmp/version $share/version
 
-systemctl enable acpi-gpe-mask.service kannabi-flatpaks.service kannabi-extras.service rpm-ostreed-automatic.timer
+systemctl enable acpi-gpe-mask.service kannabi-flatpaks.service kannabi-extras.service rpm-ostreed-automatic.timer kannabi-flatpak-update.timer
 systemctl --global enable kannabi-user.service kannabi-session.service claude-code.service \
     app-dev.lizardbyte.app.Sunshine.service
 

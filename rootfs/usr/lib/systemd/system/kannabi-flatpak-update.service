@@ -1,0 +1,10 @@
+[Unit]
+Description=Update system flatpaks
+Wants=network-online.target
+# 初回の導入と同時に走らせない
+After=network-online.target kannabi-flatpaks.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak update --system --noninteractive
+ExecStart=/usr/bin/flatpak uninstall --system --unused --noninteractive

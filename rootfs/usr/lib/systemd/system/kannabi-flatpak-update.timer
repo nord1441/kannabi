@@ -1,0 +1,11 @@
+[Unit]
+Description=Update system flatpaks daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+# 電源を切っていて逃した分は、次の起動後に行う
+Persistent=true
+
+[Install]
+WantedBy=timers.target

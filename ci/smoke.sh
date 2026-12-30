@@ -2,7 +2,7 @@
 # イメージを VM で起動して、ログイン画面、Plasma、sway が立ち上がることを確かめる。
 # 使い方: ci/smoke.sh <イメージ> <作業ディレクトリ>
 #   イメージは root の podman にあること (sudo を使う)。/dev/kvm が要る。
-#   作業ディレクトリは tmpfs でない場所 (数十GB 使う)。画面は <作業ディレクトリ>/*.png に残す
+#   作業ディレクトリは tmpfs でない場所 (約15GB 使う)。画面は <作業ディレクトリ>/*.png に残す
 set -euo pipefail
 [ $# -eq 2 ] || { echo "使い方: $0 <イメージ> <作業ディレクトリ>" >&2; exit 1; }
 image=$1
@@ -14,33 +14,26 @@ for fw in /usr/share/edk2/ovmf/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr
 done
 
 cd "$work"
-rm -rf key key.pub qcow2 mon ./*.png
+rm -rf key key.pub disk.raw mon ./*.png
 ssh-keygen -q -t ed25519 -N '' -f key
-# 試験用の層: ssh を開け、初期設定の画面を飛ばし、大きい flatpak の取得は止める
-printf 'FROM %s\nRUN systemctl enable sshd.service && systemctl mask kannabi-flatpaks.service && touch /etc/plasma-setup-done\n' \
-    "$image" > Containerfile
-sudo podman build -q -t localhost/kannabi-smoke -f Containerfile . > /dev/null
-cat > config.toml <<CONF
-[[customizations.user]]
-name = "root"
-key = "$(cat key.pub)"
-
-[[customizations.user]]
-name = "tester"
-password = "tester"
-groups = ["wheel"]
-key = "$(cat key.pub)"
-
-[[customizations.filesystem]]
-mountpoint = "/"
-minsize = "30 GiB"
+# 試験用の層: ssh を開け、試験用ユーザーを作り、初期設定の画面を飛ばし、大きい flatpak の取得は止める
+cat > Containerfile <<CONF
+FROM $image
+COPY key.pub /tmp/key.pub
+RUN useradd -m -G wheel tester \\
+    && install -d -m 700 -o tester -g tester /var/home/tester/.ssh \\
+    && install -m 600 -o tester -g tester /tmp/key.pub /var/home/tester/.ssh/authorized_keys \\
+    && rm /tmp/key.pub && systemctl enable sshd.service && systemctl mask kannabi-flatpaks.service \\
+    && touch /etc/plasma-setup-done
 CONF
-sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
-    -v "$work/config.toml:/config.toml:ro" -v "$work:/output" \
-    -v /var/lib/containers/storage:/var/lib/containers/storage \
-    quay.io/centos-bootc/bootc-image-builder:latest \
-    --type qcow2 --rootfs btrfs --chown "$(id -u):$(id -g)" localhost/kannabi-smoke > bib.log 2>&1 \
-    || { tail -50 bib.log >&2; exit 1; }
+sudo podman build -q -t localhost/kannabi-smoke -f Containerfile . > /dev/null
+# ディスクはファイルに直接作る (bootc-image-builder は出力時に丸ごと複製するので、Actions では容量が足りない)
+truncate -s 40G disk.raw
+sudo podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
+    -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/output" \
+    localhost/kannabi-smoke bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
+    --root-ssh-authorized-keys /output/key.pub /output/disk.raw > install.log 2>&1 \
+    || { tail -50 install.log >&2; exit 1; }
 sudo podman rmi -f localhost/kannabi-smoke > /dev/null
 
 vssh() {
@@ -52,7 +45,7 @@ tester() { vssh tester@127.0.0.1 "$@"; }
 
 qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 2 -m 4096 \
     -drive "if=pflash,format=raw,readonly=on,file=$fw" \
-    -drive "file=$work/qcow2/disk.qcow2,if=virtio" \
+    -drive "file=$work/disk.raw,format=raw,if=virtio" \
     -vga virtio -display none -monitor "unix:$work/mon,server,nowait" \
     -nic "user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:$port-:22" &
 qemu=$!

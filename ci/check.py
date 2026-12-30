@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-SHARE = pathlib.Path("/usr/share/honden")
+SHARE = pathlib.Path("/usr/share/kannabi")
 ROOTFS = pathlib.Path(__file__).resolve().parents[1] / "rootfs"
 
 # 設定やスクリプトが名前で呼ぶもの

@@ -1,12 +1,12 @@
 [Unit]
 Description=Set up what needs a running session
-After=graphical-session.target plasma-plasmashell.service honden-user.service
+After=graphical-session.target plasma-plasmashell.service kannabi-user.service
 PartOf=graphical-session.target
 ConditionUser=!@system
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/honden-session-setup
+ExecStart=/usr/bin/kannabi-session-setup
 # Claude Code の取得はネットワークが要る
 Restart=on-failure
 RestartSec=60

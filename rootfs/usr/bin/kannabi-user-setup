@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 """イメージに焼き込んだ設定をホームに届ける (デスクトップ開始前)。
 
-層は /usr/share/honden/home と /usr/share/honden/theme/home の順。それぞれ
-  replace/  丸ごと置き換える (元の内容は ~/.local/state/honden/backup に残す)
+層は /usr/share/kannabi/home と /usr/share/kannabi/theme/home の順。それぞれ
+  replace/  丸ごと置き換える (元の内容は ~/.local/state/kannabi/backup に残す)
   merge/    書いてあるキーだけを書き換える (KDE の rc ファイルなど)
   once/     無い時だけ置く
 定義が変わっていなければ何もしない。--force で適用し直す。
@@ -91,9 +91,9 @@ def main(argv):
         src, dst = map(pathlib.Path, argv[1:])
         dst.write_text(merge(src.read_text(), dst.read_text() if dst.exists() else ""))
         return
-    share = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/honden"))
+    share = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/kannabi"))
     home = pathlib.Path.home()
-    state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "honden"
+    state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "kannabi"
     version = (share / "version").read_text()
     stamp = state / "user"
     if argv != ["--force"] and stamp.exists() and stamp.read_text() == version:

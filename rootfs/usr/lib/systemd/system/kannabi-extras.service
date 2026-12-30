@@ -5,7 +5,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/honden-extras
+ExecStart=/usr/bin/kannabi-extras
 Restart=on-failure
 RestartSec=60
 TimeoutStartSec=30min

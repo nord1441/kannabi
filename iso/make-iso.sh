@@ -4,7 +4,7 @@
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "使い方: sudo $0 [イメージ]" >&2; exit 1; }
 here=$(dirname "$(readlink -f "$0")")
-image=${1:-ghcr.io/nord1441/honden:latest}
+image=${1:-ghcr.io/nord1441/kannabi:latest}
 out=$here/output
 install -d -o "${SUDO_UID:?}" -g "${SUDO_GID:?}" "$out"
 

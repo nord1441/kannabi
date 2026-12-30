@@ -1,4 +1,4 @@
-# honden
+# kannabi
 
 Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 定義はこのリポジトリが持つ (ansible の `sericea-kinoite_hybrid` から移した。以後は別々に育てる)。
@@ -19,22 +19,23 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 
 | いつ | 中身 | スクリプト |
 |---|---|---|
-| ネットワーク接続後 (root) | Flatpak の導入 | `honden-flatpaks` |
-| ネットワーク接続後 (root) | insync と openh264 を重ねる (次の再起動で有効) | `honden-extras` |
-| デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `honden-user-setup` |
-| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code の導入 | `honden-session-setup` |
+| ネットワーク接続後 (root) | Flatpak の導入 | `kannabi-flatpaks` |
+| ネットワーク接続後 (root) | insync と openh264 を重ねる (次の再起動で有効) | `kannabi-extras` |
+| デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `kannabi-user-setup` |
+| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code の導入 | `kannabi-session-setup` |
 
 設定の配布は、イメージの中身が変わった時だけ。置き換える前の内容は
-`~/.local/state/honden/backup/` に残る。手動では `honden-user-setup --force`。
+`~/.local/state/kannabi/backup/` に残る。手動では `kannabi-user-setup --force`。
 
-入れないもの: desktop-mascot と CharacterChat (非公開リポジトリからのビルド)。
+CharacterChat は公開版 (<https://nord1441.github.io/flatpak/>) を Flatpak として入れる。
+入れないもの: desktop-mascot (非公開リポジトリからのビルド)。
 
-初回は Flatpak の取得に時間がかかる。進み具合は `journalctl -fu honden-flatpaks`。
+初回は Flatpak の取得に時間がかかる。進み具合は `journalctl -fu kannabi-flatpaks`。
 
 ## ビルド
 
 ```bash
-podman build -t localhost/honden .        # --build-arg THEME=thinkpad|nothing|y2k (既定は y2k)
+podman build -t localhost/kannabi .        # --build-arg THEME=thinkpad|nothing|y2k|y2k-dark (既定は y2k-dark)
 python3 -m unittest discover -s tests
 ```
 
@@ -49,7 +50,7 @@ python3 -m unittest discover -s tests
 - 手元で起動テストをする場合 (作業ディレクトリは tmpfs でない場所):
 
   ```bash
-  sudo podman build -t localhost/honden . && ci/smoke.sh localhost/honden ~/tmpvm/smoke
+  sudo podman build -t localhost/kannabi . && ci/smoke.sh localhost/kannabi ~/tmpvm/smoke
   ```
 
 ベースは `kinoite:45` に固定している。次の Fedora へは `Containerfile` を書き換えて上げる。
@@ -65,7 +66,7 @@ Claude Code は確認なし (bypassPermissions) と Remote Control を有効に�
 
 ```bash
 sudo iso/make-iso.sh                      # レジストリのイメージから
-sudo iso/make-iso.sh localhost/honden     # 手元でビルドしたもの (sudo podman build が要る)
+sudo iso/make-iso.sh localhost/kannabi     # 手元でビルドしたもの (sudo podman build が要る)
 ```
 
 ディスクとユーザーは画面で選ぶ。インストーラーの画面は英語でキーボード配列は us (記号を含むパスワードは注意)。
@@ -80,8 +81,8 @@ rm -f ~/.config/systemd/user/{ansible-auto.{service,timer},claude-code.service,c
 sudo rm -f /etc/sudoers.d/90-ansible-auto
 sudo ostree admin pin 0                             # 今の OS を戻り先にする
 sudo rpm-ostree reset                               # 重ねたパッケージを外す
-sudo podman build -t localhost/honden .
-sudo bootc switch --transport containers-storage localhost/honden
+sudo podman build -t localhost/kannabi .
+sudo bootc switch --transport containers-storage localhost/kannabi
 systemctl reboot
 ```
 
@@ -92,14 +93,14 @@ insync と openh264 を重ねた後は `bootc switch` / `bootc upgrade` が使�
 
 ## 週次ビルド
 
-GitHub Actions が金曜の夜 (22:00 JST) と `main` への push で `ghcr.io/nord1441/honden:latest` を作る。
+GitHub Actions が金曜の夜 (22:00 JST) と `main` への push で `ghcr.io/nord1441/kannabi:latest` を作る。
 土曜に結果を確認し、失敗していたら直す (失敗した週は、各機は前のイメージのまま)。secret の登録は要らない。
 
 - 各機がレジストリから取得する場合は、パッケージを公開するか、`/etc/ostree/auth.json` に認証情報を置く。
   公開するとイメージに焼き込んだ設定も誰でも読めるようになる
 
 ```bash
-sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/nord1441/honden:latest
+sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/nord1441/kannabi:latest
 ```
 
 以後は更新を自動で取得し、次の再起動で適用する。

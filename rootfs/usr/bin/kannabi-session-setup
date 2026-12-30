@@ -8,8 +8,8 @@ import subprocess
 import sys
 
 HOME = pathlib.Path.home()
-SHARE = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/honden"))
-STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "honden"
+SHARE = pathlib.Path(os.environ.get("HONDEN_SHARE", "/usr/share/kannabi"))
+STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "kannabi"
 
 
 def run(*cmd):

@@ -33,7 +33,7 @@ jobs:
         run: python3 -m unittest discover -s tests
       # 起動テスト (bootc-image-builder) が root のストレージを使うので、ビルドから root で行う
       - name: Build
-        run: sudo podman build --pull=newer -t localhost/honden .
+        run: sudo podman build --pull=newer -t localhost/kannabi .
       - name: Set up KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -43,7 +43,7 @@ jobs:
           sudo apt-get install -y qemu-system-x86 ovmf
       # 起動しないイメージは配らない
       - name: Smoke test
-        run: ci/smoke.sh localhost/honden "$GITHUB_WORKSPACE/../smoke"
+        run: ci/smoke.sh localhost/kannabi "$GITHUB_WORKSPACE/../smoke"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,5 +55,5 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           day=$(date -u +%Y%m%d)
-          sudo podman push localhost/honden "$IMAGE:latest"
-          sudo podman push localhost/honden "$IMAGE:$day"
+          sudo podman push localhost/kannabi "$IMAGE:latest"
+          sudo podman push localhost/kannabi "$IMAGE:$day"

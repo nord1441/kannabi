@@ -19,8 +19,8 @@ def load(name):
     return module
 
 
-user = load("honden-user-setup")
-session = load("honden-session-setup")
+user = load("kannabi-user-setup")
+session = load("kannabi-session-setup")
 
 
 class Tmp(unittest.TestCase):
@@ -70,7 +70,7 @@ class TestApply(Tmp):
         (self.tmp / "home/ダウンロード").mkdir(parents=True)
 
         def run():
-            subprocess.run([BIN / "honden-user-setup"], env=env, check=True)
+            subprocess.run([BIN / "kannabi-user-setup"], env=env, check=True)
             return (self.tmp / "home/f").read_text()
 
         self.assertEqual(run(), "image\n")
@@ -99,6 +99,22 @@ class TestDownload(Tmp):
         self.assertEqual(list(dst.parent.iterdir()), [])
         session.install_verified("u", hashlib.sha256(b"app").hexdigest(), dst)
         self.assertEqual(dst.stat().st_mode & 0o777, 0o755)
+
+
+class TestFlatpaks(Tmp):
+    def test_flathub_ids_and_refs(self):
+        fake = self.write("bin/flatpak", '#!/bin/sh\necho "$@" >> "$LOG"\n[ "$1" != info ]\n')
+        fake.chmod(0o755)
+        self.write("list", "org.example.A\norg.example.B https://example.org/b.flatpakref\n")
+        env = dict(os.environ, PATH=f"{fake.parent}:{os.environ['PATH']}", LOG=str(self.tmp / "log"),
+                   KANNABI_FLATPAKS=str(self.tmp / "list"), KANNABI_STAMP=str(self.tmp / "stamp"))
+        for _ in range(2):  # 2回目は何もしない
+            subprocess.run([BIN / "kannabi-flatpaks"], env=env, check=True)
+        calls = (self.tmp / "log").read_text().splitlines()
+        self.assertEqual(calls[1:], [
+            "install --system --noninteractive --or-update flathub org.example.A",
+            "info --system org.example.B",
+            "install --system --noninteractive --from https://example.org/b.flatpakref"])
 
 
 class TestThemes(unittest.TestCase):

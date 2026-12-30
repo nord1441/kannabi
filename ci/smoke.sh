@@ -17,9 +17,9 @@ cd "$work"
 rm -rf key key.pub qcow2 mon ./*.png
 ssh-keygen -q -t ed25519 -N '' -f key
 # 試験用の層: ssh を開け、初期設定の画面を飛ばし、大きい flatpak の取得は止める
-printf 'FROM %s\nRUN systemctl enable sshd.service && systemctl mask honden-flatpaks.service && touch /etc/plasma-setup-done\n' \
+printf 'FROM %s\nRUN systemctl enable sshd.service && systemctl mask kannabi-flatpaks.service && touch /etc/plasma-setup-done\n' \
     "$image" > Containerfile
-sudo podman build -q -t localhost/honden-smoke -f Containerfile . > /dev/null
+sudo podman build -q -t localhost/kannabi-smoke -f Containerfile . > /dev/null
 cat > config.toml <<CONF
 [[customizations.user]]
 name = "root"
@@ -39,9 +39,9 @@ sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfi
     -v "$work/config.toml:/config.toml:ro" -v "$work:/output" \
     -v /var/lib/containers/storage:/var/lib/containers/storage \
     quay.io/centos-bootc/bootc-image-builder:latest \
-    --type qcow2 --rootfs btrfs --chown "$(id -u):$(id -g)" localhost/honden-smoke > bib.log 2>&1 \
+    --type qcow2 --rootfs btrfs --chown "$(id -u):$(id -g)" localhost/kannabi-smoke > bib.log 2>&1 \
     || { tail -50 bib.log >&2; exit 1; }
-sudo podman rmi -f localhost/honden-smoke > /dev/null
+sudo podman rmi -f localhost/kannabi-smoke > /dev/null
 
 vssh() {
     ssh -i "$work/key" -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -82,7 +82,7 @@ wait_for() {
     echo "失敗: $what" >&2
     screenshot failed || true
     root 'systemctl --failed --no-legend; journalctl -b -p err --no-pager | tail -30' >&2 || true
-    tester 'journalctl --user -b --no-pager | grep -iE "honden|error|fail" | tail -40' >&2 || true
+    tester 'journalctl --user -b --no-pager | grep -iE "kannabi|error|fail" | tail -40' >&2 || true
     exit 1
 }
 autologin() { # セッション名で自動ログインさせて再起動する
@@ -99,15 +99,15 @@ wait_for "ログイン画面" root 'loginctl --no-legend | grep -q greeter'
 sleep 20
 screenshot login
 # 重ねるパッケージは次の再起動で有効になる。途中で再起動しないように待つ
-wait_for "insync と openh264 の予約" root 'test "$(systemctl show honden-extras -p ActiveState --value)" = inactive && test "$(systemctl show honden-extras -p Result --value)" = success'
+wait_for "insync と openh264 の予約" root 'test "$(systemctl show kannabi-extras -p ActiveState --value)" = inactive && test "$(systemctl show kannabi-extras -p Result --value)" = success'
 
 autologin plasma
 wait_for "insync と openh264" root 'rpm -q insync openh264'
 wait_for "plasmashell" tester 'pgrep -x plasmashell'
-wait_for "設定の配布" succeeded honden-user.service
-wait_for "ログイン後の処理" succeeded honden-session.service
+wait_for "設定の配布" succeeded kannabi-user.service
+wait_for "ログイン後の処理" succeeded kannabi-session.service
 wait_for "pCloud の取得" tester 'test -x ~/.local/bin/pCloud.AppImage'
-wait_for "壁紙の適用" tester 'test -f ~/.local/state/honden/wallpaper'
+wait_for "壁紙の適用" tester 'test -f ~/.local/state/kannabi/wallpaper'
 sleep 30
 screenshot plasma
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# イメージを VM で起動して、ログイン画面、Plasma、sway、Enlightenment が立ち上がることを確かめる。
+# イメージを VM で起動して、ログイン画面、Plasma、sway が立ち上がることを確かめる。
 # 使い方: ci/smoke.sh <イメージ> <作業ディレクトリ>
 #   イメージは root の podman にあること (sudo を使う)。/dev/kvm が要る。
 #   作業ディレクトリは tmpfs でない場所 (約15GB 使う)。画面は <作業ディレクトリ>/*.png に残す
@@ -114,10 +114,5 @@ wait_for "waybar" tester 'pgrep -x waybar'
 wait_for "fcitx5" tester 'pgrep -x fcitx5'
 sleep 20
 screenshot sway
-# Enlightenment は X11 版だけを確かめる (Wayland 版は上流が実験扱い)
-autologin enlightenment
-wait_for "Enlightenment" tester 'pgrep -x enlightenment'
-sleep 30
-screenshot enlightenment
 root poweroff || true
-echo "起動テスト成功。画面: $work/{login,plasma,sway,enlightenment}.png"
+echo "起動テスト成功。画面: $work/{login,plasma,sway}.png"

@@ -1,6 +1,6 @@
 # kannabi
 
-Kinoite に sway と Enlightenment を重ね、設定を焼き込んだ bootc イメージ。
+Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 定義はこのリポジトリが持つ (ansible の `sericea-kinoite_hybrid` から移した。以後は別々に育てる)。
 
 ## 中身
@@ -33,12 +33,6 @@ CharacterChat は公開版 (<https://nord1441.github.io/flatpak/>) を Flatpak �
 
 初回は Flatpak の取得に時間がかかる。進み具合は `journalctl -fu kannabi-flatpaks`。
 
-## デスクトップ
-
-ログイン画面で Plasma、sway、Enlightenment を選べる。Enlightenment は X11 版と Wayland 版があり、
-Wayland 版は上流で実験扱いなので X11 版を使う。`kannabi-theme` は Enlightenment には反映されない。
-ネットワークの設定は connman 向けなので、`nmtui` などで行う。
-
 ## ビルド
 
 ```bash
@@ -58,7 +52,7 @@ kannabi-theme y2k          # 切り替え (ログイン画面の分は sudo)。�
 - ビルドの最後に `ci/check.py` が、設定の参照するコマンド、ファイル、KDE のテーマ、sway の設定の読み込みを調べる。
   欠けていればビルドが失敗し、各機には前のイメージが残る
 - 起動まで確かめる `ci/smoke.sh` は Actions では走らせない。テーマやスクリプトを大きく変えた時に手元で流す
-  (約10分。VM でログイン画面、Plasma、sway、Enlightenment が立ち上がるかを見る。作業ディレクトリは tmpfs でない場所)
+  (約10分。VM でログイン画面、Plasma、sway が立ち上がるかを見る。作業ディレクトリは tmpfs でない場所)
 
   ```bash
   sudo podman build -t localhost/kannabi . && ci/smoke.sh localhost/kannabi ~/tmpvm/smoke

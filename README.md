@@ -95,6 +95,9 @@ systemctl reboot
 
 戻すときは `sudo rpm-ostree rollback` して再起動。
 
+`localhost/kannabi` を参照したままだと、自動更新はレジストリ `localhost` に取りに行って失敗する。
+切り替えた後は、下の「週次ビルド」の `rpm-ostree rebase` で参照先を ghcr.io に向ける。
+
 insync と openh264 を重ねた後は `bootc switch` / `bootc upgrade` が使えないので、
 参照先の変更は `rpm-ostree rebase`、手動の更新は `rpm-ostree upgrade` で行う。
 

@@ -1,4 +1,5 @@
 ca.littlesvr.asunder
+com.bambulab.BambuStudio
 com.borgbase.Vorta
 com.dec05eba.gpu_screen_recorder
 com.github.tchx84.Flatseal
@@ -13,6 +14,7 @@ io.podman_desktop.PodmanDesktop
 md.obsidian.Obsidian
 org.atheme.audacious
 org.flameshot.Flameshot
+org.freecad.FreeCAD
 org.gimp.GIMP
 org.gnome.Shotwell
 org.jousse.vincent.Pomodorolm

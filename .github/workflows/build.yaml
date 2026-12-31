@@ -41,5 +41,10 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           day=$(date -u +%Y%m%d)
-          podman push "$IMAGE:latest"
-          podman push "$IMAGE:latest" "$IMAGE:$day"
+          # 約10GB の送信は途中で失敗することがあるので、やり直す
+          push() {
+            for _ in 1 2 3; do podman push "$IMAGE:latest" "$1" && return; sleep 60; done
+            return 1
+          }
+          push "$IMAGE:latest"
+          push "$IMAGE:$day"

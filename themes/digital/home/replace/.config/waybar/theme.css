@@ -1,0 +1,23 @@
+@define-color bg #0a0a0a;
+@define-color surface #161616;
+@define-color surface_alt #262626;
+@define-color fg #e6e6e6;
+@define-color fg_dim #8c8c8c;
+@define-color accent #e2231a;
+@define-color accent_fg #ffffff;
+@define-color urgent #ff3b30;
+@define-color urgent_fg #ffffff;
+@define-color good #e6e6e6;
+
+* {
+    font-family: 'Kannabi Segment14', 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
+    font-style: italic;
+    font-size: 13px;
+}
+
+window#waybar .modules-left label,
+window#waybar .modules-right label,
+window#waybar .modules-left button,
+window#waybar #tray {
+    border-radius: 0;
+}

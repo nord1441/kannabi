@@ -1,0 +1,13 @@
+* {
+    font:       "Kannabi Segment14 Italic 10";
+    bg:         #0a0a0aee;
+    bg-alt:     #161616ff;
+    bg-sel:     #e2231aff;
+    sel-fg:     #ffffffff;
+    fg:         #fcfcfcff;
+    fg-dim:     #a1a9b1ff;
+    accent:     #e2231aff;
+    border:     #e2231aff;
+    urgent:     #ff3b30ff;
+    urgent-fg:  #ffffffff;
+}

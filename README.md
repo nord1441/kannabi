@@ -36,7 +36,7 @@ CharacterChat は公開版 (<https://nord1441.github.io/flatpak/>) を Flatpak �
 ## ビルド
 
 ```bash
-podman build -t localhost/kannabi .        # --build-arg THEME=thinkpad|nothing|y2k|y2k-dark (既定は y2k-dark)
+podman build -t localhost/kannabi .        # --build-arg THEME=thinkpad|nothing|y2k|y2k-dark|digital (既定は y2k-dark)
 python3 -m unittest discover -s tests
 ```
 

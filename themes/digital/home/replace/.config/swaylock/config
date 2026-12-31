@@ -1,0 +1,39 @@
+image=~/.config/sway/wallpaper.png
+scaling=fill
+
+# 円環インジケータは黒に赤。指定しない状態は swaylock の既定色になる
+# 入力中
+inside-color=0a0a0acc
+ring-color=4a0d0a
+line-color=000000
+text-color=ffffff
+key-hl-color=ff3b30
+bs-hl-color=8c8c8c
+separator-color=000000
+# 消去
+inside-clear-color=2b2b2bcc
+ring-clear-color=8c8c8c
+line-clear-color=000000
+text-clear-color=ffffff
+# Caps Lock
+inside-caps-lock-color=0a0a0acc
+ring-caps-lock-color=b3b3b3
+line-caps-lock-color=000000
+text-caps-lock-color=ffffff
+caps-lock-key-hl-color=ff3b30
+caps-lock-bs-hl-color=8c8c8c
+# 照合中
+inside-ver-color=2b2b2bcc
+ring-ver-color=e2231a
+line-ver-color=000000
+text-ver-color=ffffff
+# 誤り (赤く塗る)
+inside-wrong-color=e2231a
+ring-wrong-color=ff3b30
+line-wrong-color=000000
+text-wrong-color=ffffff
+# キーボードレイアウト表示
+layout-bg-color=0a0a0acc
+layout-border-color=4a0d0a
+layout-text-color=ffffff
+font=Kannabi Segment14

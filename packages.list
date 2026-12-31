@@ -5,6 +5,7 @@ ansible
 brightnessctl
 clipman
 dunst
+enlightenment
 fcitx5
 fcitx5-mozc
 fontawesome-6-brands-fonts
@@ -29,7 +30,10 @@ sway-config-fedora
 swaybg
 swayidle
 swaylock
+terminology
 tmux
 virt-manager
 waybar
 waydroid
+xorg-x11-server-Xorg
+xorg-x11-xinit

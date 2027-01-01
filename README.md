@@ -11,7 +11,7 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 | `rootfs/` | そのまま `/` に置くファイル (ユニット、udev ルール、スクリプト、dnf リポジトリ) |
 | `home/`、`themes/<名前>/home/` | ホームに配る設定。`replace/` は置き換え、`merge/` は書いてあるキーだけ、`once/` は無い時だけ |
 | `themes/<名前>/` | ログイン画面、壁紙の指定、gsettings |
-| `digital/` | digital テーマの部品。選択を赤い枠にする Qt スタイル、タスクバーの Plasma テーマと灰色のフォルダアイコンを作るスクリプト |
+| `digital/` | digital テーマの部品。選択を赤い枠にする Qt スタイル、Plasma テーマ (タスクバー、一覧、ボタン) と灰色のフォルダアイコンを作るスクリプト |
 | `flatpaks.list` | 入れる Flatpak |
 
 ## 起動後にすること
@@ -24,7 +24,7 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 | ネットワーク接続後 (root) | insync と openh264 を重ねる (次の再起動で有効) | `kannabi-extras` |
 | 毎日 (root) | システムの Flatpak の更新と、使わなくなったランタイムの削除 | `kannabi-flatpak-update.timer` |
 | デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `kannabi-user-setup` |
-| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code の導入 | `kannabi-session-setup` |
+| ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code (superpowers プラグイン入り) の導入 | `kannabi-session-setup` |
 | 5分ごと (ユーザー) | `~/Sources` でビルドした APK/AAB を pCloud の `apk/<プロジェクト>/` へコピー | `apk-to-pcloud.timer` |
 | Claude Code の作業終了時 (ユーザー) | 同じコピーをすぐ行う (Stop hook。登録は `kannabi-session-setup`) | `apk-to-pcloud` |
 

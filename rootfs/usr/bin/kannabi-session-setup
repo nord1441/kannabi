@@ -98,6 +98,16 @@ def add_stop_hook(path, command):
     update_json(path, {"hooks": {"Stop": groups}})
 
 
+def superpowers(claude):
+    """superpowers プラグインが無ければ入れる。利用者が無効にしたものや、別の配布元のものはそのままにする。"""
+    plugins = json.loads(subprocess.run([claude, "plugin", "list", "--json"], check=True,
+                                        capture_output=True, text=True).stdout)
+    if any(p["id"].startswith("superpowers@") for p in plugins):
+        return
+    subprocess.run([claude, "plugin", "install", "superpowers",
+                    "--marketplace", "anthropics/claude-plugins-official"], check=True)
+
+
 def claude_code():
     if not (HOME / ".local/bin/claude").exists():
         installer = HOME / ".cache/claude-install.sh"
@@ -112,7 +122,10 @@ def claude_code():
     add_stop_hook(HOME / ".claude/settings.json", "/usr/bin/apk-to-pcloud")
     update_json(HOME / ".claude.json", {"remoteControlAtStartup": True})
     run("loginctl", "enable-linger")  # ログアウト中も動かす
-    run("systemctl", "--user", "start", "claude-code.service")
+    try:
+        superpowers(str(HOME / ".local/bin/claude"))
+    finally:  # プラグインが入らなくても常駐は始める。失敗はユニットの再試行で入れ直す
+        run("systemctl", "--user", "start", "claude-code.service")
 
 
 if __name__ == "__main__":

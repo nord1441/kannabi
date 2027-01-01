@@ -21,3 +21,22 @@ window#waybar .modules-left button,
 window#waybar #tray {
     border-radius: 0;
 }
+
+/* 選択中や注意の項目は塗らず、タスクバーと同じように上のバーと文字の色で示す。
+   style.css より後でなくても効くように、セレクタを一段詳しくしている */
+window#waybar #workspaces button:hover {
+    background: alpha(@fg, 0.08);
+}
+
+window#waybar #workspaces button.focused {
+    background: transparent;
+    color: @accent;
+    box-shadow: inset 0 2px @accent;
+}
+
+window#waybar #workspaces button.urgent,
+window#waybar #mode {
+    background: transparent;
+    color: @urgent;
+    box-shadow: inset 0 0 0 1px @urgent;
+}

@@ -1,9 +1,14 @@
-// Breeze をそのまま使い、一覧の選択だけを塗りつぶさず赤い枠にするスタイル
+// Breeze をそのまま使い、一覧、メニュー、ボタン、タブの選択を塗りつぶさず赤い枠にするスタイル
+#include <QComboBox>
 #include <QPainter>
 #include <QProxyStyle>
 #include <QStyleFactory>
 #include <QStyleOption>
 #include <QStylePlugin>
+#include <QStyledItemDelegate>
+#include <cstring>
+#include <typeinfo>
+#include <QTabBar>
 
 namespace
 {
@@ -35,6 +40,100 @@ public:
     KannabiStyle()
         : QProxyStyle(QStyleFactory::create(QStringLiteral("breeze")))
     {
+    }
+
+    // Breeze はコンボボックスの候補を専用の描き方で塗るので、Qt の標準に戻して下の赤い枠にする
+    using QProxyStyle::polish;
+    void polish(QWidget *widget) override
+    {
+        QProxyStyle::polish(widget);
+        if (const auto combo = qobject_cast<QComboBox *>(widget)) {
+            // Breeze の描き方のクラスは Q_OBJECT が無く、inherits() では見分けられない
+            const auto delegate = combo->itemDelegate();
+            if (delegate && std::strstr(typeid(*delegate).name(), "ComboBoxItemDelegate")) {
+                combo->setItemDelegate(new QStyledItemDelegate(combo));
+            }
+        }
+    }
+
+    // Breeze は自分の中の部品を直接呼ぶので、部品ではなく外側の描画で状態を外し、枠を足す
+    void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override
+    {
+        if (element == CE_MenuItem || element == CE_MenuBarItem) {
+            const auto item = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+            if (item && (option->state & (State_Selected | State_Sunken)) && (option->state & State_Enabled)) {
+                QStyleOptionMenuItem base(*item);
+                base.state &= ~(State_Selected | State_Sunken);
+                QProxyStyle::drawControl(element, &base, painter, widget);
+                outline(painter, option->rect.adjusted(2, 1, -2, -1), option->palette.color(QPalette::Highlight), Qt::transparent);
+                return;
+            }
+        }
+        if (element == CE_PushButtonBevel) {
+            const auto button = qstyleoption_cast<const QStyleOptionButton *>(option);
+            const bool marked = button
+                && ((option->state & (State_Sunken | State_On | State_HasFocus)) || (button->features & QStyleOptionButton::DefaultButton));
+            if (marked) {
+                QStyleOptionButton base(*button);
+                base.state &= ~(State_Sunken | State_On | State_HasFocus);
+                base.features &= ~QStyleOptionButton::DefaultButton;
+                QProxyStyle::drawControl(element, &base, painter, widget);
+                outline(painter, option->rect.adjusted(2, 2, -2, -2), option->palette.color(QPalette::Highlight), Qt::transparent);
+                return;
+            }
+        }
+        // 選んだタブは塗らず、タスクバーと同じように外側の辺のバーだけを赤くする
+        if (element == CE_TabBarTabShape && (option->state & State_Selected)) {
+            if (const auto tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
+                QStyleOptionTab base(*tab);
+                base.state &= ~(State_Selected | State_HasFocus);
+                QProxyStyle::drawControl(element, &base, painter, widget);
+                constexpr int bar = 3;
+                QRect line = option->rect;
+                switch (tab->shape) {
+                case QTabBar::RoundedSouth:
+                case QTabBar::TriangularSouth:
+                    line.setTop(line.bottom() - bar + 1);
+                    break;
+                case QTabBar::RoundedWest:
+                case QTabBar::TriangularWest:
+                    line.setWidth(bar);
+                    break;
+                case QTabBar::RoundedEast:
+                case QTabBar::TriangularEast:
+                    line.setLeft(line.right() - bar + 1);
+                    break;
+                default:
+                    line.setHeight(bar);
+                }
+                painter->fillRect(line, option->palette.color(QPalette::Highlight));
+                return;
+            }
+        }
+        QProxyStyle::drawControl(element, option, painter, widget);
+    }
+
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const override
+    {
+        if (control == CC_ComboBox && (option->state & (State_Sunken | State_On))) {
+            if (const auto combo = qstyleoption_cast<const QStyleOptionComboBox *>(option)) {
+                QStyleOptionComboBox base(*combo);
+                base.state &= ~(State_Sunken | State_On | State_HasFocus);
+                QProxyStyle::drawComplexControl(control, &base, painter, widget);
+                outline(painter, option->rect.adjusted(2, 2, -2, -2), option->palette.color(QPalette::Highlight), Qt::transparent);
+                return;
+            }
+        }
+        if (control == CC_ToolButton && (option->state & (State_Sunken | State_On))) {
+            if (const auto button = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+                QStyleOptionToolButton base(*button);
+                base.state &= ~(State_Sunken | State_On);
+                QProxyStyle::drawComplexControl(control, &base, painter, widget);
+                outline(painter, option->rect.adjusted(1, 1, -1, -1), option->palette.color(QPalette::Highlight), Qt::transparent);
+                return;
+            }
+        }
+        QProxyStyle::drawComplexControl(control, option, painter, widget);
     }
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override

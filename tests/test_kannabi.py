@@ -121,6 +121,24 @@ class TestStopHook(Tmp):
         self.assertEqual(settings["theme"], "dark")
 
 
+class TestSuperpowers(Tmp):
+    def commands(self, installed):
+        """installed のプラグインがある時に superpowers() が実行する claude のサブコマンド。"""
+        calls = []
+
+        def fake(cmd, **kwargs):
+            calls.append(cmd[1:3])
+            return subprocess.CompletedProcess(cmd, 0, json.dumps([{"id": i} for i in installed]))
+
+        with mock.patch.object(session.subprocess, "run", fake):
+            session.superpowers("claude")
+        return calls
+
+    def test_installs_only_when_missing(self):
+        self.assertEqual(self.commands(["other@x"]), [["plugin", "list"], ["plugin", "install"]])
+        self.assertEqual(self.commands(["superpowers@elsewhere"]), [["plugin", "list"]])
+
+
 class TestDownload(Tmp):
     def test_places_only_the_expected_file(self):
         session.fetch = lambda url, dst: dst.write_text("app")

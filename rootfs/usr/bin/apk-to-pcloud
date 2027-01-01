@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+"""~/Sources でビルドした APK/AAB を pCloud Drive の apk/ にコピーする (タイマーから実行)。
+
+  apk-to-pcloud          前回から増えた、または変わったものをコピーする
+  apk-to-pcloud --init   今あるものを処理済みにする (コピーしない)
+初回は --init と同じ。過去のビルドをまとめて送らないため。
+"""
+import fcntl
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+SOURCES = Path(os.environ.get("APK_SOURCES", HOME / "Sources"))
+DRIVE = Path(os.environ.get("APK_DRIVE", HOME / "pCloudDrive"))
+DEST = DRIVE / "apk"
+STATE = Path(os.environ.get("APK_STATE", HOME / ".local/state/apk-to-pcloud.json"))
+SKIP_DIRS = {".git", "node_modules", ".gradle", "intermediates", "androidTest"}
+
+
+def artifacts():
+    for root, dirs, files in os.walk(SOURCES):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        parts = Path(root).relative_to(SOURCES).parts
+        # ビルドの成果物だけ。リポジトリに置いてある APK は対象外
+        if "build" not in parts:
+            continue
+        i = parts.index("build")
+        if not {"outputs", "release"} & set(parts[i + 1:]):
+            continue
+        for name in files:
+            # 未署名の APK はインストールできない
+            if name.endswith((".apk", ".aab")) and "unsigned" not in name:
+                module = parts[:i]
+                if module and module[-1] == "app":
+                    module = module[:-1]
+                yield Path(root) / name, "-".join(module) or "misc"
+
+
+def main():
+    try:
+        state = json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        state = {}
+    init = "--init" in sys.argv or not STATE.exists()
+    copied, errors = [], []
+
+    for src, project in sorted(artifacts()):
+        stat = src.stat()
+        signature = [stat.st_mtime_ns, stat.st_size]
+        if state.get(str(src)) == signature:
+            continue
+        if not init:
+            # pCloud が動いていないと、ローカルのディスクに書いてしまう
+            if not os.path.ismount(DRIVE):
+                errors.append("pCloud Driveが未マウントです(次回再試行します)")
+                break
+            name = src.name if src.name.startswith(project) else f"{project}-{src.name}"
+            target = DEST / project / name
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, target)
+                if target.stat().st_size != stat.st_size:
+                    raise OSError("サイズ不一致")
+            except OSError as e:
+                errors.append(f"{name}: {e}")
+                continue
+            copied.append(str(target.relative_to(DRIVE)))
+        state[str(src)] = signature
+
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=1))
+
+    messages = []
+    if copied:
+        messages.append("pCloudへコピー: " + ", ".join(copied))
+    if errors:
+        messages.append("pCloudコピー失敗: " + ", ".join(errors))
+    if messages:
+        print(json.dumps({"systemMessage": " / ".join(messages)}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    # 手で実行した分とタイマーが重ならないようにする
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    with open(STATE.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        main()

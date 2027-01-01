@@ -24,6 +24,7 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 | 毎日 (root) | システムの Flatpak の更新と、使わなくなったランタイムの削除 | `kannabi-flatpak-update.timer` |
 | デスクトップ開始前 (ユーザー) | ホームへの設定の配布、ホームのディレクトリ名を英語に | `kannabi-user-setup` |
 | ログイン後 (ユーザー) | Plasma の壁紙、Steam へのリンク、pCloud と Claude Code の導入 | `kannabi-session-setup` |
+| 5分ごと (ユーザー) | `~/Sources` でビルドした APK/AAB を pCloud の `apk/<プロジェクト>/` へコピー | `apk-to-pcloud.timer` |
 
 設定の配布は、イメージの中身が変わった時だけ。置き換える前の内容は
 `~/.local/state/kannabi/backup/` に残る。手動では `kannabi-user-setup --force`。

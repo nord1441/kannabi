@@ -33,7 +33,7 @@ mv /tmp/version $share/version
 
 systemctl enable acpi-gpe-mask.service kannabi-theme.service kannabi-flatpaks.service kannabi-extras.service rpm-ostreed-automatic.timer kannabi-flatpak-update.timer
 systemctl --global enable kannabi-user.service kannabi-session.service claude-code.service \
-    app-dev.lizardbyte.app.Sunshine.service
+    app-dev.lizardbyte.app.Sunshine.service apk-to-pcloud.timer
 
 # 焼き込んだ設定が参照するものが揃っているか
 "$src/ci/check.py"

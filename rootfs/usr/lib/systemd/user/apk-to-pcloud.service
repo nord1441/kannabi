@@ -1,0 +1,7 @@
+[Unit]
+Description=Copy new APK/AAB files to pCloud Drive
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/apk-to-pcloud

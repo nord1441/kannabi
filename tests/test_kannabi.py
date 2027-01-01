@@ -1,12 +1,15 @@
+import contextlib
 import hashlib
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import pathlib
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BIN = ROOT / "rootfs/usr/bin"
@@ -21,6 +24,7 @@ def load(name):
 
 user = load("kannabi-user-setup")
 session = load("kannabi-session-setup")
+apk = load("apk-to-pcloud")
 
 
 class Tmp(unittest.TestCase):
@@ -151,6 +155,27 @@ class TestThemeCommand(Tmp):
         self.assertEqual((self.tmp / "log").read_text().splitlines(), [
             "systemctl restart kannabi-theme.service", "kannabi-user-setup",
             "systemctl --user restart --no-block kannabi-session.service"])
+
+
+class TestApkToPcloud(Tmp):
+    def test_copies_only_new_build_results_to_a_mounted_drive(self):
+        apk.SOURCES, apk.DRIVE = self.tmp / "src", self.tmp / "drive"
+        apk.DEST, apk.STATE = apk.DRIVE / "apk", self.tmp / "state/s.json"
+        outputs = "src/demo/app/build/outputs/apk/debug"
+        self.write(f"{outputs}/old.apk", "old")
+
+        def run(mounted=True):
+            with mock.patch("os.path.ismount", return_value=mounted), mock.patch("sys.argv", ["x"]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                apk.main()
+            return sorted(p.name for p in apk.DEST.rglob("*.apk"))
+
+        self.assertEqual(run(), [])  # 初回は記録だけ
+        self.write(f"{outputs}/app-debug.apk", "new")
+        self.write(f"{outputs}/app-release-unsigned.apk", "x")
+        self.write("src/demo/checked-in.apk", "x")
+        self.assertEqual(run(mounted=False), [])
+        self.assertEqual(run(), ["demo-app-debug.apk"])  # マウントされたら再試行する
 
 
 class TestThemes(unittest.TestCase):

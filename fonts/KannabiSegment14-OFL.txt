@@ -1,5 +1,6 @@
 KannabiSegment14-Italic.ttf は DSEG14 Classic Italic (DSEG 0.46, https://github.com/keshikan/DSEG) を改変したもの。
-全ての字形を同じ幅にし、"!" の空白の字形と "~" の全点灯の字形を外し、行の高さを広げた。"DSEG" は予約名なので改名している。
+全ての字形を同じ幅にし、"!" の空白の字形と "~" の全点灯の字形を外し、行の高さを調整した。
+上下の行が重ならないように、字形と字幅を 72% に縮めた。"DSEG" は予約名なので改名している。
 大文字は小文字と見分けられるように、上に点を足している。
 
 Copyright (c) 2017, keshikan (http://www.keshikan.net),

@@ -104,6 +104,23 @@ class TestClaudeSettings(Tmp):
                           "theme": "dark"})
 
 
+class TestStopHook(Tmp):
+    def test_replaces_the_hand_installed_hook_and_keeps_others(self):
+        def hook(command):
+            return {"type": "command", "command": command}
+
+        path = self.write("settings.json", json.dumps({"theme": "dark", "hooks": {
+            "Stop": [{"hooks": [hook("$HOME/.local/bin/apk-to-pcloud"), hook("other")]}],
+            "PreToolUse": []}}))
+        for _ in range(2):  # 2回目も増えない
+            session.add_stop_hook(path, "/usr/bin/apk-to-pcloud")
+        settings = json.loads(path.read_text())
+        self.assertEqual([[h["command"] for h in g["hooks"]] for g in settings["hooks"]["Stop"]],
+                         [["other"], ["/usr/bin/apk-to-pcloud"]])
+        self.assertEqual(settings["hooks"]["PreToolUse"], [])
+        self.assertEqual(settings["theme"], "dark")
+
+
 class TestDownload(Tmp):
     def test_places_only_the_expected_file(self):
         session.fetch = lambda url, dst: dst.write_text("app")

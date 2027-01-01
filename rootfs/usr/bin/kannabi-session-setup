@@ -84,6 +84,20 @@ def update_json(path, changes):
         path.chmod(0o600)
 
 
+def add_stop_hook(path, command):
+    """他の Stop hook は残して command を登録する。同じ名前のコマンドの古い登録は置き換える。"""
+    settings = json.loads(path.read_text()) if path.exists() else {}
+    name = pathlib.PurePath(command).name
+    groups = []
+    for group in settings.get("hooks", {}).get("Stop", []):
+        others = [h for h in group.get("hooks", [])
+                  if pathlib.PurePath(h.get("command", "")).name != name]
+        if others:
+            groups.append({**group, "hooks": others})
+    groups.append({"hooks": [{"type": "command", "command": command, "timeout": 180}]})
+    update_json(path, {"hooks": {"Stop": groups}})
+
+
 def claude_code():
     if not (HOME / ".local/bin/claude").exists():
         installer = HOME / ".cache/claude-install.sh"
@@ -94,6 +108,8 @@ def claude_code():
     update_json(HOME / ".claude/settings.json",
                 {"skipDangerousModePermissionPrompt": True,
                  "permissions": {"defaultMode": "bypassPermissions"}})
+    # Claude がビルドした APK/AAB は、タイマーを待たずに pCloud へ送る
+    add_stop_hook(HOME / ".claude/settings.json", "/usr/bin/apk-to-pcloud")
     update_json(HOME / ".claude.json", {"remoteControlAtStartup": True})
     run("loginctl", "enable-linger")  # ログアウト中も動かす
     run("systemctl", "--user", "start", "claude-code.service")

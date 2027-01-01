@@ -2,7 +2,7 @@
     font:       "Kannabi Segment14 Italic 10";
     bg:         #0a0a0aee;
     bg-alt:     #161616ff;
-    bg-sel:     #e2231aff;
+    bg-sel:     #00000000;
     sel-fg:     #ffffffff;
     fg:         #fcfcfcff;
     fg-dim:     #a1a9b1ff;
@@ -10,4 +10,12 @@
     border:     #e2231aff;
     urgent:     #ff3b30ff;
     urgent-fg:  #ffffffff;
+    sel-border: #00000000;
+    urgent-bg:  #00000000;
+    urgent-border:#00000000;
+}
+
+/* 選択中の項目は、枠も塗りつぶしも出さず、文字を赤くする */
+element-text selected {
+    text-color: #e2231aff;
 }

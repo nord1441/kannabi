@@ -147,13 +147,13 @@ smallestReadableFont=Kannabi Segment14,8,-1,5,400,1,0,0,0,0,0,0,0,0,0,1,,0,0
 toolBarFont=Kannabi Segment14,9,-1,5,400,1,0,0,0,0,0,0,0,0,0,1,,0,0
 
 [Icons]
-Theme=breeze-dark
+Theme=kannabi-digital
 
 [KDE]
 LookAndFeelPackage=org.kde.breezedark.desktop
 contrast=4
 frameContrast=0.2
-widgetStyle=Breeze
+widgetStyle=kannabi
 
 [KFileDialog Settings]
 Allow Expansion=false

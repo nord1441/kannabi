@@ -17,6 +17,10 @@ cp /usr/share/dnf5/repos.d/{fedora,fedora-updates,fedora-cisco-openh264}.repo /e
 sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
 grep -q '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf
 
+# digital テーマの見た目は、入っている Plasma と Breeze の部品から作る
+python3 "$src/digital/mkplasmatheme.py" /usr/share/plasma/desktoptheme/kannabi-digital
+python3 "$src/digital/mkicons.py" /usr/share/icons/kannabi-digital
+
 mkdir -p $share /usr/share/fonts/kannabi
 cp -r "$src/home" "$src/wallpapers" "$src/flatpaks.list" $share/
 cp -r "$src/themes" $share/

@@ -52,7 +52,9 @@ listview {
 }
 
 element {
-    padding:       8px 12px;
+    padding:       7px 11px;
+    border:        1px;
+    border-color:  transparent;
     border-radius: 4px;
 }
 
@@ -73,16 +75,19 @@ element normal.active {
 
 element selected.normal {
     background-color: @bg-sel;
+    border-color:     @sel-border;
     text-color:       @sel-fg;
 }
 
 element selected.urgent {
-    background-color: @urgent;
+    background-color: @urgent-bg;
+    border-color:     @urgent-border;
     text-color:       @urgent-fg;
 }
 
 element selected.active {
     background-color: @bg-sel;
+    border-color:     @sel-border;
     text-color:       @sel-fg;
 }
 

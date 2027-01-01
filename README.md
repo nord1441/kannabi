@@ -11,6 +11,7 @@ Kinoite に sway を重ね、設定を焼き込んだ bootc イメージ。
 | `rootfs/` | そのまま `/` に置くファイル (ユニット、udev ルール、スクリプト、dnf リポジトリ) |
 | `home/`、`themes/<名前>/home/` | ホームに配る設定。`replace/` は置き換え、`merge/` は書いてあるキーだけ、`once/` は無い時だけ |
 | `themes/<名前>/` | ログイン画面、壁紙の指定、gsettings |
+| `digital/` | digital テーマの部品。選択を赤い枠にする Qt スタイル、タスクバーの Plasma テーマと灰色のフォルダアイコンを作るスクリプト |
 | `flatpaks.list` | 入れる Flatpak |
 
 ## 起動後にすること

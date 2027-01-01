@@ -10,4 +10,7 @@
     border:     #ffffffff;
     urgent:     #da4453ff;
     urgent-fg:  #ffffffff;
+    sel-border: #ffffffff;
+    urgent-bg:  #da4453ff;
+    urgent-border:#da4453ff;
 }

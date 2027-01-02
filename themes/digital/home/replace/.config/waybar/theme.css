@@ -3,8 +3,8 @@
 @define-color surface_alt #262626;
 @define-color fg #e6e6e6;
 @define-color fg_dim #8c8c8c;
-@define-color accent #e2231a;
-@define-color accent_fg #ffffff;
+@define-color accent #ffffff;
+@define-color accent_fg #0a0a0a;
 @define-color urgent #ff3b30;
 @define-color urgent_fg #ffffff;
 @define-color good #e6e6e6;

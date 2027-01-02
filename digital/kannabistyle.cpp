@@ -1,4 +1,4 @@
-// Breeze をそのまま使い、一覧、メニュー、ボタン、タブの選択を塗りつぶさず赤い枠にするスタイル
+// Breeze をそのまま使い、一覧、メニュー、ボタン、タブの選択を塗りつぶさず白い枠にするスタイル
 #include <QComboBox>
 #include <QPainter>
 #include <QProxyStyle>
@@ -12,6 +12,9 @@
 
 namespace
 {
+// 選択の色 (Highlight) は塗った上の白い文字が読める灰色なので、枠とバーの白は別に持つ
+const QColor accent(Qt::white);
+
 // Dolphin の一覧は QAbstractItemView ではないので、クラス名で見る
 bool isDolphinView(const QWidget *w)
 {
@@ -42,7 +45,7 @@ public:
     {
     }
 
-    // Breeze はコンボボックスの候補を専用の描き方で塗るので、Qt の標準に戻して下の赤い枠にする
+    // Breeze はコンボボックスの候補を専用の描き方で塗るので、Qt の標準に戻して下の白い枠にする
     using QProxyStyle::polish;
     void polish(QWidget *widget) override
     {
@@ -65,7 +68,7 @@ public:
                 QStyleOptionMenuItem base(*item);
                 base.state &= ~(State_Selected | State_Sunken);
                 QProxyStyle::drawControl(element, &base, painter, widget);
-                outline(painter, option->rect.adjusted(2, 1, -2, -1), option->palette.color(QPalette::Highlight), Qt::transparent);
+                outline(painter, option->rect.adjusted(2, 1, -2, -1), accent, Qt::transparent);
                 return;
             }
         }
@@ -78,11 +81,11 @@ public:
                 base.state &= ~(State_Sunken | State_On | State_HasFocus);
                 base.features &= ~QStyleOptionButton::DefaultButton;
                 QProxyStyle::drawControl(element, &base, painter, widget);
-                outline(painter, option->rect.adjusted(2, 2, -2, -2), option->palette.color(QPalette::Highlight), Qt::transparent);
+                outline(painter, option->rect.adjusted(2, 2, -2, -2), accent, Qt::transparent);
                 return;
             }
         }
-        // 選んだタブは塗らず、タスクバーと同じように外側の辺のバーだけを赤くする
+        // 選んだタブは塗らず、タスクバーと同じように外側の辺のバーだけを白くする
         if (element == CE_TabBarTabShape && (option->state & State_Selected)) {
             if (const auto tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
                 QStyleOptionTab base(*tab);
@@ -106,7 +109,7 @@ public:
                 default:
                     line.setHeight(bar);
                 }
-                painter->fillRect(line, option->palette.color(QPalette::Highlight));
+                painter->fillRect(line, accent);
                 return;
             }
         }
@@ -120,7 +123,7 @@ public:
                 QStyleOptionComboBox base(*combo);
                 base.state &= ~(State_Sunken | State_On | State_HasFocus);
                 QProxyStyle::drawComplexControl(control, &base, painter, widget);
-                outline(painter, option->rect.adjusted(2, 2, -2, -2), option->palette.color(QPalette::Highlight), Qt::transparent);
+                outline(painter, option->rect.adjusted(2, 2, -2, -2), accent, Qt::transparent);
                 return;
             }
         }
@@ -129,7 +132,7 @@ public:
                 QStyleOptionToolButton base(*button);
                 base.state &= ~(State_Sunken | State_On);
                 QProxyStyle::drawComplexControl(control, &base, painter, widget);
-                outline(painter, option->rect.adjusted(1, 1, -1, -1), option->palette.color(QPalette::Highlight), Qt::transparent);
+                outline(painter, option->rect.adjusted(1, 1, -1, -1), accent, Qt::transparent);
                 return;
             }
         }
@@ -154,7 +157,7 @@ public:
                     fill = option->palette.color(QPalette::Text);
                     fill.setAlphaF(0.08);
                 }
-                outline(painter, option->rect, selected ? option->palette.color(QPalette::Highlight) : QColor(Qt::transparent), fill);
+                outline(painter, option->rect, selected ? accent : QColor(Qt::transparent), fill);
                 return;
             }
         }

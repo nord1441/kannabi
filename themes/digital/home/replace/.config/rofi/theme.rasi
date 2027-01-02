@@ -4,10 +4,10 @@
     bg-alt:     #161616ff;
     bg-sel:     #00000000;
     sel-fg:     #ffffffff;
-    fg:         #fcfcfcff;
+    fg:         #8c8c8cff;
     fg-dim:     #a1a9b1ff;
-    accent:     #e2231aff;
-    border:     #e2231aff;
+    accent:     #ffffffff;
+    border:     #ffffffff;
     urgent:     #ff3b30ff;
     urgent-fg:  #ffffffff;
     sel-border: #00000000;
@@ -15,7 +15,7 @@
     urgent-border:#00000000;
 }
 
-/* 選択中の項目は、枠も塗りつぶしも出さず、文字を赤くする */
+/* 選択中の項目は、枠も塗りつぶしも出さず、文字を白くする (他の項目は灰色) */
 element-text selected {
-    text-color: #e2231aff;
+    text-color: #ffffffff;
 }

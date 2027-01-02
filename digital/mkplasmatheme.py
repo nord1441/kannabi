@@ -1,7 +1,7 @@
 """選択を塗りつぶさない Plasma テーマを作る。
 
 tasks.svgz は default のものから、選択と hover を上のバーだけにする。
-viewitem.svgz (ランチャーやポップアップの一覧) は、Qt の一覧と同じ赤い枠の絵を描く。
+viewitem.svgz (ランチャーやポップアップの一覧) は、Qt の一覧と同じ白い枠の絵を描く。
 """
 import gzip, json, pathlib, re, sys
 src = "/usr/share/plasma/desktoptheme/default/widgets/tasks.svgz"
@@ -31,7 +31,8 @@ with gzip.open(out / "widgets/tasks.svgz", "wt") as f:
 # 枠の角の半径と太さ。kannabistyle.cpp の outline() に合わせる
 R, W = 5, 1.25
 HOVER = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.08"'
-LINE = 'class="ColorScheme-Highlight" fill="currentColor"'
+# 選択の色 (Highlight) は灰色なので、配色に追従させず白で描く
+LINE = 'fill="#ffffff"'
 
 
 def frame(prefix, x, line, fill):
@@ -63,8 +64,8 @@ def frame(prefix, x, line, fill):
 
 def viewitem():
     style = ('<style id="current-color-scheme" type="text/css">'
-             ".ColorScheme-Text{color:#fcfcfc}.ColorScheme-Highlight{color:#e2231a}</style>")
-    # Plasma の一覧は、キーボードやマウスの位置の項目を hover で描くので、hover も赤い枠にする
+             ".ColorScheme-Text{color:#fcfcfc}</style>")
+    # Plasma の一覧は、キーボードやマウスの位置の項目を hover で描くので、hover も白い枠にする
     states = [("normal", False, False), ("hover", True, False), ("selected", True, False), ("selected+hover", True, True)]
     body = "".join(frame(name, i * 40, line, fill) for i, (name, line, fill) in enumerate(states))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="30">{style}{body}</svg>'

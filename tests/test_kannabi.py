@@ -225,6 +225,14 @@ class TestThemes(unittest.TestCase):
                 wall = (theme / "wallpaper").read_text().strip()
                 self.assertTrue((ROOT / "wallpapers" / wall).is_file())
 
+    def test_digital_selection_colors_survive_an_accent_change(self):
+        # 明るいアクセント色でも、選択中の文字が黒にならないように固定する
+        text = (ROOT / "themes/digital/home/replace/.config/kdeglobals").read_text()
+        group = text.split("[Colors:Selection][$i]\n")
+        self.assertEqual(len(group), 2)
+        colors = dict(line.split("=") for line in group[1].split("\n\n")[0].splitlines())
+        self.assertEqual(colors["ForegroundNormal"], "255,255,255")
+
 
 if __name__ == "__main__":
     unittest.main()

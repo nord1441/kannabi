@@ -76,7 +76,7 @@ ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
 ForegroundVisited=155,89,182
 
-[Colors:Selection]
+[Colors:Selection][$i]
 BackgroundAlternate=60,60,60
 BackgroundNormal=90,90,90
 DecorationFocus=255,255,255
